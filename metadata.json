@@ -1,0 +1,6 @@
+{
+  "name": "Media Pembelajaran Interaktif Matematika XII — Transformasi Fungsi",
+  "description": "Media pembelajaran interaktif Matematika Kelas XII materi Transformasi Fungsi dengan simulasi grafik Kartesius real-time, bank soal guru, dan sinkronisasi kuis lintas perangkat.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

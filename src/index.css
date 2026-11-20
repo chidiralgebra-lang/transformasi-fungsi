@@ -1,0 +1,93 @@
+@import "tailwindcss";
+
+@theme {
+  --font-sans: 'Inter', system-ui, sans-serif;
+  --font-mono: 'JetBrains Mono', monospace;
+  --color-primary-50: #eef2ff;
+  --color-primary-100: #e0e7ff;
+  --color-primary-200: #c7d2fe;
+  --color-primary-300: #a5b4fc;
+  --color-primary-400: #818cf8;
+  --color-primary-500: #6366f1;
+  --color-primary-600: #4f46e5;
+  --color-primary-700: #4338ca;
+  --color-primary-800: #3730a3;
+  --color-primary-900: #312e81;
+}
+
+/* Global Smooth Scrolling & Base Typography */
+html, body {
+  font-family: 'Inter', system-ui, sans-serif;
+  background-color: #f8fafc;
+  color: #0f172a;
+  overflow-x: hidden;
+}
+
+button:not(:disabled) {
+  cursor: pointer;
+}
+
+/* Page transition animation */
+.page-section {
+  display: none;
+  animation: fadeSlideUp 0.25s ease-out;
+}
+.page-section.active {
+  display: block;
+}
+@keyframes fadeSlideUp {
+  from { opacity: 0; transform: translateY(8px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+/* Hide formulas mode for active recall practice */
+body.hide-formulas .formula-box {
+  position: relative;
+  filter: blur(7px);
+  user-select: none;
+  transition: filter 0.25s ease;
+}
+body.hide-formulas .formula-box:hover {
+  filter: blur(0px);
+}
+
+/* Presentation mode for projector/classroom teaching */
+body.presentation-mode #sidebar-nav {
+  display: none !important;
+}
+body.presentation-mode #main-wrapper {
+  margin-left: 0 !important;
+}
+body.presentation-mode main {
+  max-width: 1440px;
+  margin: 0 auto;
+  font-size: 1.07rem;
+}
+
+/* Mode Siswa: sembunyikan seluruh kontrol khusus guru */
+body.student-mode .teacher-only {
+  display: none !important;
+}
+
+/* Canvas cursor styles */
+.canvas-pan { cursor: grab; }
+.canvas-pan:active { cursor: grabbing; }
+
+/* Custom clean scrollbar */
+::-webkit-scrollbar { width: 7px; height: 7px; }
+::-webkit-scrollbar-track { background: #f1f5f9; }
+::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 999px; }
+::-webkit-scrollbar-thumb:hover { background: #94a3b8; }
+
+/* Print styling for Evaluation Report */
+@media print {
+  #sidebar-nav, #top-header, #mobile-drawer-overlay, .no-print, #toast-container,
+  #calc-modal, #custom-modal, #auth-gate-screen, #share-quiz-modal, #question-form-modal {
+    display: none !important;
+  }
+  #main-wrapper { margin-left: 0 !important; }
+  body { background: #ffffff !important; }
+  .page-section { display: none !important; }
+  #page-evaluasi { display: block !important; }
+  .shadow-sm, .shadow-md, .shadow-lg { box-shadow: none !important; }
+}

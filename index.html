@@ -1,0 +1,1417 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Media Pembelajaran Interaktif Matematika XII — Transformasi Fungsi</title>
+  <meta name="description" content="Media pembelajaran interaktif Matematika Kelas XII materi Transformasi Fungsi dengan simulasi grafik Kartesius real-time, bank soal guru, dan sinkronisasi kuis lintas perangkat.">
+  <meta property="og:title" content="Media Pembelajaran Interaktif Matematika XII — Transformasi Fungsi">
+  <meta property="og:description" content="Media pembelajaran interaktif Matematika Kelas XII materi Transformasi Fungsi dengan simulasi grafik Kartesius real-time, bank soal guru, dan sinkronisasi kuis lintas perangkat.">
+  <meta property="og:type" content="website">
+  <meta name="twitter:card" content="summary_large_image">
+  <!-- Google Fonts: Inter & JetBrains Mono -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+</head>
+<body class="antialiased selection:bg-primary-100 selection:text-primary-900">
+
+  <!-- ==================== GERBANG LOGIN WAJIB GURU & AKSES SISWA ==================== -->
+  <div id="auth-gate-screen" class="fixed inset-0 z-[100] bg-gradient-to-br from-slate-900 via-primary-900 to-indigo-950 overflow-y-auto flex items-center justify-center p-4">
+    <div class="w-full max-w-4xl grid grid-cols-1 lg:grid-cols-12 bg-white rounded-3xl shadow-2xl overflow-hidden border border-white/15 my-auto">
+      <!-- Panel Kiri: Branding & Penjelasan Sistem -->
+      <div class="lg:col-span-5 bg-gradient-to-br from-primary-700 via-primary-800 to-indigo-900 text-white p-6 md:p-8 flex flex-col justify-between space-y-6">
+        <div class="space-y-4">
+          <div class="w-12 h-12 rounded-2xl bg-white/15 border border-white/25 flex items-center justify-center shadow-inner">
+            <svg class="w-7 h-7 text-white" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M3 12h18M12 3v18M4 17c3-8 6-8 8 0s5 8 8-6" />
+            </svg>
+          </div>
+          <div>
+            <span class="inline-block px-2.5 py-1 rounded-full bg-emerald-400/20 border border-emerald-300/30 text-emerald-200 text-[11px] font-bold uppercase tracking-wider">Matematika SMA/MA Kelas XII</span>
+            <h1 class="text-2xl font-extrabold mt-2 leading-tight">Transformasi Fungsi</h1>
+            <p class="text-xs text-indigo-100 mt-1.5 leading-relaxed">Media Pembelajaran Interaktif dengan Ruang Kelas Pribadi Guru &amp; Sinkronisasi Kuis Lintas Perangkat.</p>
+          </div>
+        </div>
+
+        <div class="space-y-3 text-xs text-indigo-100">
+          <div class="flex items-start gap-2.5">
+            <span class="w-6 h-6 rounded-lg bg-white/15 flex items-center justify-center shrink-0">🔒</span>
+            <p><b>Data Eksklusif Guru:</b> Identitas, tujuan pembelajaran, bank soal, pengaturan kuis, dan nilai siswa tersimpan khusus di akun guru yang login.</p>
+          </div>
+          <div class="flex items-start gap-2.5">
+            <span class="w-6 h-6 rounded-lg bg-white/15 flex items-center justify-center shrink-0">🔗</span>
+            <p><b>Berbagi Kuis ke Siswa:</b> Bagikan Link atau Kode Kelas agar siswa mengerjakan kuis melalui perangkat mereka masing-masing.</p>
+          </div>
+          <div class="flex items-start gap-2.5">
+            <span class="w-6 h-6 rounded-lg bg-white/15 flex items-center justify-center shrink-0">📊</span>
+            <p><b>Pantau Hasil Langsung:</b> Nilai dan analisis penguasaan topik siswa otomatis tampil pada perangkat guru.</p>
+          </div>
+        </div>
+
+        <div class="pt-3 border-t border-white/15 flex items-center justify-between text-[11px] text-indigo-200">
+          <span>Status Sinkronisasi:</span>
+          <span id="auth-cloud-status" class="font-bold text-amber-300">⏳ Menghubungkan...</span>
+        </div>
+      </div>
+
+      <!-- Panel Kanan: Form Login / Daftar / Akses Siswa -->
+      <div class="lg:col-span-7 p-6 md:p-8 flex flex-col justify-center space-y-5">
+        <!-- Tab Switcher -->
+        <div class="grid grid-cols-3 bg-slate-100 p-1 rounded-2xl text-xs font-bold">
+          <button type="button" id="auth-tab-login" onclick="switchAuthTab('login')" class="py-2.5 rounded-xl bg-white text-primary-700 shadow-sm transition">👨‍🏫 Login Guru</button>
+          <button type="button" id="auth-tab-register" onclick="switchAuthTab('register')" class="py-2.5 rounded-xl text-slate-600 hover:text-slate-900 transition">✨ Daftar Guru</button>
+          <button type="button" id="auth-tab-student" onclick="switchAuthTab('student')" class="py-2.5 rounded-xl text-slate-600 hover:text-slate-900 transition">🎓 Siswa</button>
+        </div>
+
+        <!-- Feedback Alert -->
+        <div id="auth-feedback" class="hidden p-3 rounded-xl text-xs font-semibold"></div>
+
+        <!-- FORM 1: LOGIN GURU -->
+        <form id="auth-form-login" onsubmit="handleTeacherLogin(event)" class="space-y-4">
+          <div>
+            <h2 class="text-xl font-extrabold text-slate-800">Masuk ke Akun Guru</h2>
+            <p class="text-xs text-slate-500 mt-0.5">Sebelum media digunakan, silakan login terlebih dahulu agar seluruh pengaturan, soal, dan nilai siswa tersimpan pada akun Anda.</p>
+          </div>
+          <div class="space-y-3">
+            <div>
+              <label class="block text-xs font-bold text-slate-600 mb-1">Email Guru</label>
+              <input id="login-email" type="email" required placeholder="cth: lachidir@smkn5konsel.sch.id" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:ring-2 focus:ring-primary-500 focus:outline-none">
+            </div>
+            <div>
+              <label class="block text-xs font-bold text-slate-600 mb-1">Kata Sandi / PIN</label>
+              <input id="login-password" type="password" required minlength="4" placeholder="Masukkan kata sandi Anda" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:ring-2 focus:ring-primary-500 focus:outline-none">
+            </div>
+          </div>
+          <button id="btn-login-submit" type="submit" class="w-full py-3 rounded-xl bg-primary-600 hover:bg-primary-700 text-white font-bold text-sm shadow-lg shadow-primary-500/25 transition">
+            🔐 Masuk sebagai Guru
+          </button>
+
+          <!-- Bantuan Login Cepat Akun Bawaan untuk Uji Coba -->
+          <div class="p-3 rounded-xl bg-slate-50 border border-slate-200 flex flex-wrap items-center justify-between gap-2 text-xs">
+            <div class="text-slate-600">
+              <span class="font-bold text-slate-800">Akun Guru Bawaan:</span><br>
+              <span class="font-mono text-[11px]">lachidir@smkn5konsel.sch.id</span> • PIN: <span class="font-mono font-bold">123456</span>
+            </div>
+            <button type="button" onclick="fillDefaultTeacherAccount()" class="px-3 py-1.5 rounded-lg bg-primary-100 hover:bg-primary-200 text-primary-800 font-bold transition">Isi Otomatis</button>
+          </div>
+
+          <p class="text-center text-xs text-slate-500">
+            Ingin membuat akun ruang kelas pribadi baru?
+            <button type="button" onclick="switchAuthTab('register')" class="font-bold text-primary-600 hover:underline">Daftar Akun Guru</button>
+          </p>
+        </form>
+
+        <!-- FORM 2: DAFTAR AKUN GURU BARU -->
+        <form id="auth-form-register" onsubmit="handleTeacherRegister(event)" class="hidden space-y-3.5">
+          <div>
+            <h2 class="text-xl font-extrabold text-slate-800">Buat Akun Ruang Kelas Guru</h2>
+            <p class="text-xs text-slate-500 mt-0.5">Setiap guru mendapatkan Kode Kelas unik untuk menyimpan bank soal &amp; menerima hasil pengerjaan siswa secara eksklusif.</p>
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div>
+              <label class="block text-xs font-bold text-slate-600 mb-1">Nama Lengkap &amp; Gelar</label>
+              <input id="reg-name" type="text" required value="La Chidir, S.Mat., Gr." placeholder="Nama Guru" class="w-full px-3.5 py-2 rounded-xl border border-slate-300 text-sm focus:ring-2 focus:ring-primary-500 focus:outline-none">
+            </div>
+            <div>
+              <label class="block text-xs font-bold text-slate-600 mb-1">Nama Sekolah</label>
+              <input id="reg-school" type="text" required value="SMK Negeri 5 Konawe Selatan" placeholder="Nama Sekolah" class="w-full px-3.5 py-2 rounded-xl border border-slate-300 text-sm focus:ring-2 focus:ring-primary-500 focus:outline-none">
+            </div>
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-slate-600 mb-1">Email Guru (untuk Login)</label>
+            <input id="reg-email" type="email" required placeholder="cth: nama.guru@sekolah.sch.id" class="w-full px-3.5 py-2 rounded-xl border border-slate-300 text-sm focus:ring-2 focus:ring-primary-500 focus:outline-none">
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div>
+              <label class="block text-xs font-bold text-slate-600 mb-1">Buat Kata Sandi (min. 4)</label>
+              <input id="reg-password" type="password" required minlength="4" placeholder="••••••••" class="w-full px-3.5 py-2 rounded-xl border border-slate-300 text-sm focus:ring-2 focus:ring-primary-500 focus:outline-none">
+            </div>
+            <div>
+              <label class="block text-xs font-bold text-slate-600 mb-1">Ulangi Kata Sandi</label>
+              <input id="reg-password-confirm" type="password" required minlength="4" placeholder="••••••••" class="w-full px-3.5 py-2 rounded-xl border border-slate-300 text-sm focus:ring-2 focus:ring-primary-500 focus:outline-none">
+            </div>
+          </div>
+          <button id="btn-register-submit" type="submit" class="w-full py-3 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-sm shadow-lg shadow-emerald-500/25 transition">
+            ✨ Daftar &amp; Masuk ke Media
+          </button>
+        </form>
+
+        <!-- FORM 3: MASUK SEBAGAI SISWA (DENGAN KODE KELAS DARI GURU) -->
+        <form id="auth-form-student" onsubmit="handleStudentJoin(event)" class="hidden space-y-4">
+          <div>
+            <h2 class="text-xl font-extrabold text-slate-800">Masuk Ruang Kuis Siswa</h2>
+            <p class="text-xs text-slate-500 mt-0.5">Masukkan <b>Kode Kelas</b> yang dibagikan guru Anda untuk belajar dan mengerjakan kuis dari perangkat Anda.</p>
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-slate-600 mb-1">Kode Kelas Guru</label>
+            <input id="student-room-code-input" type="text" required placeholder="cth: TF-SMKN5K" class="w-full px-4 py-3 rounded-xl border-2 border-primary-300 font-mono text-center text-lg font-extrabold uppercase tracking-widest focus:ring-2 focus:ring-primary-500 focus:outline-none">
+          </div>
+          <div class="p-3 rounded-xl bg-indigo-50 border border-indigo-100 text-xs text-indigo-800">
+            💡 Jika guru membagikan <b>Link Kuis</b> langsung, Anda cukup membuka link tersebut dan akan otomatis masuk ke kelas guru Anda.
+          </div>
+          <button id="btn-student-join" type="submit" class="w-full py-3 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-extrabold text-sm shadow-lg transition">
+            🎓 Masuk &amp; Buka Kuis Guru
+          </button>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== MOBILE OVERLAY ==================== -->
+  <div id="mobile-drawer-overlay" onclick="toggleSidebar(false)" class="hidden fixed inset-0 bg-slate-900/50 backdrop-blur-xs z-30 lg:hidden"></div>
+
+  <!-- ==================== SIDEBAR NAVIGATION ==================== -->
+  <aside id="sidebar-nav" class="fixed top-0 left-0 z-40 h-screen w-68 bg-white border-r border-slate-200 flex flex-col transform -translate-x-full lg:translate-x-0 transition-transform duration-200 ease-in-out shadow-sm">
+    <!-- Brand -->
+    <div class="p-4 border-b border-slate-200 flex items-center justify-between gap-2">
+      <div class="flex items-center gap-3">
+        <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-primary-600 to-indigo-700 text-white flex items-center justify-center shadow-md shrink-0">
+          <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M3 12h18M12 3v18M4 17c3-8 6-8 8 0s5 8 8-6" />
+          </svg>
+        </div>
+        <div>
+          <div class="font-extrabold text-sm text-slate-900 leading-tight">Transformasi Fungsi</div>
+          <div class="text-[11px] font-semibold text-primary-600">Matematika Kelas XII</div>
+        </div>
+      </div>
+      <button onclick="toggleSidebar(false)" class="lg:hidden p-1.5 rounded-lg text-slate-500 hover:bg-slate-100">✕</button>
+    </div>
+
+    <!-- Learning Progress Summary -->
+    <div class="px-4 py-3 bg-slate-50 border-b border-slate-200">
+      <div class="flex items-center justify-between text-[11px] font-bold text-slate-600 mb-1.5">
+        <span>Progres Belajar Materi</span>
+        <span id="sidebar-progress-text" class="text-primary-700">0/6</span>
+      </div>
+      <div class="w-full h-2 bg-slate-200 rounded-full overflow-hidden">
+        <div id="sidebar-progress-bar" class="h-full bg-gradient-to-r from-primary-500 to-emerald-500 rounded-full transition-all duration-300" style="width: 0%"></div>
+      </div>
+    </div>
+
+    <!-- 10 Menu Navigasi Utama -->
+    <nav class="flex-1 overflow-y-auto p-3 space-y-1 text-sm font-semibold">
+      <button data-nav="beranda" onclick="navigateTo('beranda')" class="nav-btn w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-left transition">
+        <span class="text-base">🏠</span><span>1. Beranda</span>
+      </button>
+      <button data-nav="petunjuk" onclick="navigateTo('petunjuk')" class="nav-btn w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-left transition">
+        <span class="text-base">📖</span><span>2. Petunjuk Penggunaan</span>
+      </button>
+      <button data-nav="tujuan" onclick="navigateTo('tujuan')" class="nav-btn w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-left transition">
+        <span class="text-base">🎯</span><span>3. Tujuan Pembelajaran</span>
+      </button>
+      <button data-nav="peta-konsep" onclick="navigateTo('peta-konsep')" class="nav-btn w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-left transition">
+        <span class="text-base">🗺️</span><span>4. Peta Konsep</span>
+      </button>
+      <button data-nav="materi" onclick="navigateTo('materi')" class="nav-btn w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-left transition">
+        <span class="text-base">📚</span><span>5. Materi Pembelajaran</span>
+      </button>
+      <button data-nav="simulasi" onclick="navigateTo('simulasi')" class="nav-btn w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-left transition">
+        <span class="text-base">📈</span><span>6. Simulasi Transformasi</span>
+      </button>
+      <button data-nav="contoh-soal" onclick="navigateTo('contoh-soal')" class="nav-btn w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-left transition">
+        <span class="text-base">💡</span><span>7. Contoh Soal</span>
+      </button>
+      <button data-nav="kuis" onclick="navigateTo('kuis')" class="nav-btn w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-left transition">
+        <span class="text-base">📝</span><span>8. Kuis Interaktif</span>
+      </button>
+      <button data-nav="evaluasi" onclick="navigateTo('evaluasi')" class="nav-btn w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-left transition">
+        <span class="text-base">🏆</span><span>9. Evaluasi Hasil Belajar</span>
+      </button>
+      <button data-nav="profil" onclick="navigateTo('profil')" class="nav-btn w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-left transition">
+        <span class="text-base">👤</span><span>10. Profil Pengembang</span>
+      </button>
+    </nav>
+
+    <div class="p-3 border-t border-slate-200 text-[11px] text-slate-500 text-center">
+      Kurikulum Merdeka • SMA/MA/SMK XII
+    </div>
+  </aside>
+
+  <!-- ==================== MAIN WRAPPER ==================== -->
+  <div id="main-wrapper" class="lg:ml-68 min-h-screen flex flex-col transition-all duration-200">
+    <!-- Top Header Toolbar -->
+    <header id="top-header" class="sticky top-0 z-20 bg-white/95 backdrop-blur-md border-b border-slate-200 px-3 sm:px-5 py-2.5 flex flex-wrap items-center justify-between gap-2">
+      <!-- Left: Hamburger & Page Title -->
+      <div class="flex items-center gap-2.5">
+        <button onclick="toggleSidebar(true)" class="lg:hidden p-2 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 text-slate-700">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h16" />
+          </svg>
+        </button>
+        <div>
+          <h2 id="header-page-title" class="text-sm sm:text-base font-extrabold text-slate-800 leading-tight">Beranda</h2>
+          <p id="header-school-subtitle" class="text-[11px] text-slate-500 hidden sm:block">SMK Negeri 5 Konawe Selatan</p>
+        </div>
+      </div>
+
+      <!-- Right: Global Utility Controls (Tanpa Catatan & Tanpa Ukuran Huruf) -->
+      <div class="flex flex-wrap items-center gap-1.5">
+        <!-- Info Akun Aktif -->
+        <div id="header-account-badge" class="hidden items-center gap-1.5 px-2.5 py-1 rounded-xl bg-primary-50 border border-primary-200 text-primary-900 text-xs font-bold">
+          <span id="header-account-icon">👨‍🏫</span>
+          <span id="header-account-name" class="max-w-[125px] truncate">Guru</span>
+          <span id="header-room-pill" class="px-1.5 py-0.5 rounded-md bg-white border border-primary-200 font-mono text-[10px] text-primary-700"></span>
+        </div>
+
+        <!-- Tombol Bagikan Kuis Khusus Guru -->
+        <button onclick="openShareQuizModal()" title="Bagikan Kuis ke Perangkat Siswa" class="teacher-only px-2.5 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold flex items-center gap-1.5 shadow-sm transition">
+          <span>🔗</span><span class="hidden sm:inline">Bagikan Kuis</span>
+        </button>
+
+        <!-- Mode Presentasi Guru vs Belajar Mandiri -->
+        <button id="btn-presentation-mode" onclick="togglePresentationMode()" title="Mode Presentasi Guru / Belajar Mandiri" class="px-2.5 py-1.5 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 text-slate-700 text-xs font-semibold flex items-center gap-1.5 transition">
+          <span>🖥️</span><span class="hidden xl:inline" id="label-presentation-mode">Presentasi</span>
+        </button>
+
+        <!-- Toggle Rumus -->
+        <button id="btn-toggle-formulas" onclick="toggleFormulas()" title="Sembunyikan/Tampilkan Rumus untuk latihan" class="px-2.5 py-1.5 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 text-slate-700 text-xs font-semibold flex items-center gap-1.5 transition">
+          <span>👁️</span><span class="hidden xl:inline" id="label-toggle-formulas">Sembunyikan Rumus</span>
+        </button>
+
+        <!-- Kalkulator -->
+        <button onclick="toggleCalculator()" title="Kalkulator Sederhana" class="px-2.5 py-1.5 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 text-slate-700 text-xs font-semibold flex items-center gap-1.5 transition">
+          <span>🧮</span><span class="hidden md:inline">Kalkulator</span>
+        </button>
+
+        <!-- Musik Belajar Menenangkan & Pengatur Volume (Default 85%) -->
+        <div class="flex items-center gap-1.5 px-2.5 py-1 rounded-xl border border-slate-200 bg-white" title="Musik Belajar Menenangkan & Volume Suara">
+          <button id="btn-sound-toggle" onclick="toggleSound()" title="Aktifkan/Nonaktifkan Musik & Efek Suara" class="text-sm hover:scale-110 transition">
+            🔊
+          </button>
+          <input id="sound-volume-slider" type="range" min="0" max="100" value="85" oninput="setAudioVolume(this.value)" title="Geser untuk mengatur volume musik & suara" class="w-16 sm:w-20 h-1.5 accent-primary-600 cursor-pointer">
+          <span id="sound-volume-label" class="hidden sm:inline text-[11px] font-mono font-bold text-slate-600 w-8 text-right">85%</span>
+        </div>
+
+        <!-- Layar Penuh -->
+        <button onclick="toggleFullscreen()" title="Mode Layar Penuh" class="p-1.5 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 text-slate-700 text-sm transition">
+          ⛶
+        </button>
+
+        <!-- Keluar Akun -->
+        <button onclick="confirmLogout()" title="Keluar dari Akun" class="px-2.5 py-1.5 rounded-xl border border-rose-200 bg-rose-50 hover:bg-rose-100 text-rose-700 text-xs font-bold flex items-center gap-1 transition">
+          <span>🚪</span><span class="hidden lg:inline">Keluar</span>
+        </button>
+      </div>
+    </header>
+
+    <!-- ==================== MAIN CONTENT AREA ==================== -->
+    <main class="flex-1 p-4 sm:p-6 max-w-7xl w-full mx-auto space-y-6">
+
+      <!-- =================================================================== -->
+      <!-- 1. BERANDA -->
+      <!-- =================================================================== -->
+      <section id="page-beranda" class="page-section active space-y-6">
+        <!-- Hero Banner -->
+        <div class="rounded-3xl bg-gradient-to-br from-primary-700 via-primary-800 to-indigo-900 text-white p-6 sm:p-8 shadow-lg relative overflow-hidden">
+          <div class="absolute -right-12 -top-12 w-64 h-64 rounded-full bg-white/5 pointer-events-none"></div>
+          <div class="absolute right-10 -bottom-16 w-48 h-48 rounded-full bg-emerald-400/10 pointer-events-none"></div>
+          <div class="relative z-10 grid grid-cols-1 lg:grid-cols-12 gap-6 items-center">
+            <div class="lg:col-span-8 space-y-4">
+              <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white/15 border border-white/20 text-xs font-bold text-indigo-100">
+                <span>✨ Media Pembelajaran Interaktif</span>
+                <span>•</span>
+                <span id="hero-badge-kelas">Matematika Kelas XII</span>
+              </div>
+              <h1 class="text-2xl sm:text-4xl font-black tracking-tight leading-tight">
+                Eksplorasi Visual &amp; Matematis <span class="text-amber-300">Transformasi Fungsi</span>
+              </h1>
+              <p class="text-sm sm:text-base text-indigo-100 leading-relaxed max-w-2xl">
+                Pahami Translasi, Refleksi, Dilatasi, Rotasi, hingga Kombinasi Transformasi secara langsung pada bidang koordinat Kartesius interaktif, dilengkapi contoh soal bertahap dan kuis evaluasi otomatis.
+              </p>
+              <div class="flex flex-wrap gap-2.5 pt-1">
+                <button onclick="navigateTo('simulasi')" class="px-5 py-2.5 rounded-xl bg-amber-400 hover:bg-amber-300 text-slate-950 font-extrabold text-sm shadow-md transition">
+                  📈 Buka Laboratorium Simulasi
+                </button>
+                <button onclick="navigateTo('materi')" class="px-5 py-2.5 rounded-xl bg-white/15 hover:bg-white/25 border border-white/25 text-white font-bold text-sm transition">
+                  📚 Mulai Belajar Materi
+                </button>
+                <button onclick="navigateTo('kuis')" class="px-5 py-2.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-white font-bold text-sm shadow-md transition">
+                  📝 Kerjakan Kuis
+                </button>
+              </div>
+            </div>
+            <!-- Quick Stats -->
+            <div class="lg:col-span-4 grid grid-cols-2 gap-3">
+              <div class="p-4 rounded-2xl bg-white/10 border border-white/15 backdrop-blur-xs">
+                <div class="text-xs text-indigo-200 font-semibold">Materi Selesai</div>
+                <div id="home-stat-materi" class="text-2xl font-black mt-1">0 / 6</div>
+              </div>
+              <div class="p-4 rounded-2xl bg-white/10 border border-white/15 backdrop-blur-xs">
+                <div class="text-xs text-indigo-200 font-semibold">Nilai Terakhir</div>
+                <div id="home-stat-score" class="text-2xl font-black mt-1 text-amber-300">-</div>
+              </div>
+              <div class="col-span-2 p-4 rounded-2xl bg-white/10 border border-white/15 backdrop-blur-xs flex items-center justify-between">
+                <div>
+                  <div class="text-xs text-indigo-200 font-semibold">Bank Soal Aktif</div>
+                  <div id="home-stat-bank" class="text-lg font-extrabold">30 Soal Variatif</div>
+                </div>
+                <span class="text-2xl">🎯</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Identitas Media Pembelajaran (Editable oleh Guru) -->
+        <div class="bg-white rounded-3xl border border-slate-200 p-6 shadow-sm">
+          <div class="flex flex-wrap items-center justify-between gap-3 mb-4">
+            <div>
+              <h3 class="text-lg font-extrabold text-slate-800 flex items-center gap-2">
+                <span>🏫</span> Identitas Media Pembelajaran
+              </h3>
+              <p class="text-xs text-slate-500">Guru dapat menyesuaikan identitas sekolah, nama pengajar, dan tahun pelajaran sesuai kebutuhan kelas.</p>
+            </div>
+            <button id="btn-edit-identity" onclick="toggleIdentityEdit()" class="teacher-only px-3.5 py-2 rounded-xl bg-primary-50 text-primary-700 hover:bg-primary-100 text-xs font-bold transition">
+              ✏️ Edit Identitas
+            </button>
+          </div>
+
+          <!-- Tampilan Identitas -->
+          <div id="identity-view" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 text-sm">
+            <div class="p-3.5 rounded-2xl bg-slate-50 border border-slate-200">
+              <div class="text-[11px] font-bold uppercase text-slate-400">Mata Pelajaran</div>
+              <div id="view-mapel" class="font-bold text-slate-800 mt-0.5">Matematika</div>
+            </div>
+            <div class="p-3.5 rounded-2xl bg-slate-50 border border-slate-200">
+              <div class="text-[11px] font-bold uppercase text-slate-400">Jenjang / Kelas</div>
+              <div id="view-jenjang-kelas" class="font-bold text-slate-800 mt-0.5">SMA/MA — Kelas XII</div>
+            </div>
+            <div class="p-3.5 rounded-2xl bg-slate-50 border border-slate-200">
+              <div class="text-[11px] font-bold uppercase text-slate-400">Materi Pokok</div>
+              <div id="view-materi" class="font-bold text-primary-700 mt-0.5">Transformasi Fungsi</div>
+            </div>
+            <div class="p-3.5 rounded-2xl bg-slate-50 border border-slate-200">
+              <div class="text-[11px] font-bold uppercase text-slate-400">Tahun Pelajaran</div>
+              <div id="view-tahun" class="font-bold text-slate-800 mt-0.5">2026/2027</div>
+            </div>
+            <div class="sm:col-span-2 p-3.5 rounded-2xl bg-indigo-50/60 border border-indigo-100">
+              <div class="text-[11px] font-bold uppercase text-indigo-500">Nama Sekolah</div>
+              <div id="view-sekolah" class="font-extrabold text-slate-900 mt-0.5">SMK Negeri 5 Konawe Selatan</div>
+            </div>
+            <div class="sm:col-span-2 p-3.5 rounded-2xl bg-emerald-50/60 border border-emerald-100">
+              <div class="text-[11px] font-bold uppercase text-emerald-600">Nama Guru Pengampu</div>
+              <div id="view-guru" class="font-extrabold text-slate-900 mt-0.5">La Chidir, S.Mat., Gr.</div>
+            </div>
+          </div>
+
+          <!-- Form Edit Identitas -->
+          <form id="identity-form" onsubmit="saveIdentity(event)" class="hidden mt-4 pt-4 border-t border-slate-200 space-y-4">
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
+              <div>
+                <label class="block text-xs font-bold text-slate-600 mb-1">Mata Pelajaran</label>
+                <input id="id-mapel" type="text" required class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm">
+              </div>
+              <div>
+                <label class="block text-xs font-bold text-slate-600 mb-1">Jenjang</label>
+                <input id="id-jenjang" type="text" required class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm">
+              </div>
+              <div>
+                <label class="block text-xs font-bold text-slate-600 mb-1">Kelas</label>
+                <input id="id-kelas" type="text" required class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm">
+              </div>
+              <div>
+                <label class="block text-xs font-bold text-slate-600 mb-1">Materi</label>
+                <input id="id-materi" type="text" required class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm">
+              </div>
+              <div>
+                <label class="block text-xs font-bold text-slate-600 mb-1">Nama Sekolah</label>
+                <input id="id-sekolah" type="text" required class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm">
+              </div>
+              <div>
+                <label class="block text-xs font-bold text-slate-600 mb-1">Nama Guru</label>
+                <input id="id-guru" type="text" required class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm">
+              </div>
+              <div>
+                <label class="block text-xs font-bold text-slate-600 mb-1">Tahun Pelajaran</label>
+                <input id="id-tahun" type="text" required class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm">
+              </div>
+            </div>
+            <div class="flex flex-wrap gap-2">
+              <button type="submit" class="px-5 py-2 rounded-xl bg-primary-600 hover:bg-primary-700 text-white text-xs font-bold">💾 Simpan Perubahan</button>
+              <button type="button" onclick="toggleIdentityEdit(false)" class="px-4 py-2 rounded-xl border border-slate-300 text-slate-600 hover:bg-slate-50 text-xs font-bold">Batal</button>
+            </div>
+          </form>
+        </div>
+
+        <!-- Pintasan 6 Pilar Transformasi Fungsi -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+          <div onclick="openMateriTopic('konsep')" class="cursor-pointer bg-white p-5 rounded-2xl border border-slate-200 hover:border-primary-400 hover:shadow-md transition group">
+            <div class="w-10 h-10 rounded-xl bg-indigo-100 text-indigo-700 flex items-center justify-center text-lg font-bold mb-3 group-hover:scale-110 transition">📐</div>
+            <h4 class="font-extrabold text-slate-800">1. Konsep Dasar Transformasi</h4>
+            <p class="text-xs text-slate-500 mt-1">Pemetaan titik asal ke titik bayangan serta hubungan parameter dengan grafik Kartesius.</p>
+          </div>
+          <div onclick="openMateriTopic('translasi')" class="cursor-pointer bg-white p-5 rounded-2xl border border-slate-200 hover:border-primary-400 hover:shadow-md transition group">
+            <div class="w-10 h-10 rounded-xl bg-blue-100 text-blue-700 flex items-center justify-center text-lg font-bold mb-3 group-hover:scale-110 transition">➡️</div>
+            <h4 class="font-extrabold text-slate-800">2. Translasi (Pergeseran)</h4>
+            <p class="text-xs text-slate-500 mt-1">Pergeseran horizontal &amp; vertikal oleh vektor T(a,b) menghasilkan g(x) = f(x - a) + b.</p>
+          </div>
+          <div onclick="openMateriTopic('refleksi')" class="cursor-pointer bg-white p-5 rounded-2xl border border-slate-200 hover:border-primary-400 hover:shadow-md transition group">
+            <div class="w-10 h-10 rounded-xl bg-emerald-100 text-emerald-700 flex items-center justify-center text-lg font-bold mb-3 group-hover:scale-110 transition">🪞</div>
+            <h4 class="font-extrabold text-slate-800">3. Refleksi (Pencerminan)</h4>
+            <p class="text-xs text-slate-500 mt-1">Pencerminan terhadap sumbu-X, sumbu-Y, O(0,0), y=x, y=-x, x=h, dan y=k.</p>
+          </div>
+          <div onclick="openMateriTopic('dilatasi')" class="cursor-pointer bg-white p-5 rounded-2xl border border-slate-200 hover:border-primary-400 hover:shadow-md transition group">
+            <div class="w-10 h-10 rounded-xl bg-amber-100 text-amber-700 flex items-center justify-center text-lg font-bold mb-3 group-hover:scale-110 transition">🔍</div>
+            <h4 class="font-extrabold text-slate-800">4. Dilatasi (Skala)</h4>
+            <p class="text-xs text-slate-500 mt-1">Perbesaran &amp; pengecilan vertikal/horizontal dengan faktor skala positif maupun negatif.</p>
+          </div>
+          <div onclick="openMateriTopic('rotasi')" class="cursor-pointer bg-white p-5 rounded-2xl border border-slate-200 hover:border-primary-400 hover:shadow-md transition group">
+            <div class="w-10 h-10 rounded-xl bg-rose-100 text-rose-700 flex items-center justify-center text-lg font-bold mb-3 group-hover:scale-110 transition">🔄</div>
+            <h4 class="font-extrabold text-slate-800">5. Rotasi (Perputaran)</h4>
+            <p class="text-xs text-slate-500 mt-1">Perputaran 90°, 180°, 270°, 360° &amp; sudut bebas serta pemahaman kurva implisit.</p>
+          </div>
+          <div onclick="openMateriTopic('kombinasi')" class="cursor-pointer bg-white p-5 rounded-2xl border border-slate-200 hover:border-primary-400 hover:shadow-md transition group">
+            <div class="w-10 h-10 rounded-xl bg-purple-100 text-purple-700 flex items-center justify-center text-lg font-bold mb-3 group-hover:scale-110 transition">🧩</div>
+            <h4 class="font-extrabold text-slate-800">6. Kombinasi Transformasi</h4>
+            <p class="text-xs text-slate-500 mt-1">Komposisi 2 atau lebih transformasi bertahap serta analisis pengaruh urutan pengerjaan.</p>
+          </div>
+        </div>
+      </section>
+
+      <!-- =================================================================== -->
+      <!-- 2. PETUNJUK PENGGUNAAN -->
+      <!-- =================================================================== -->
+      <section id="page-petunjuk" class="page-section space-y-5">
+        <div class="bg-white rounded-3xl border border-slate-200 p-6 sm:p-8 shadow-sm space-y-6">
+          <div>
+            <h2 class="text-2xl font-extrabold text-slate-800">📖 Petunjuk Penggunaan Media</h2>
+            <p class="text-sm text-slate-500 mt-1">Panduan langkah demi langkah bagi guru dalam mengajar dan siswa dalam belajar mandiri.</p>
+          </div>
+
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <div class="p-5 rounded-2xl bg-indigo-50/70 border border-indigo-100 space-y-2.5">
+              <h3 class="font-extrabold text-indigo-900 text-base">👨‍🏫 Panduan untuk Guru</h3>
+              <ul class="text-xs sm:text-sm text-slate-700 space-y-2 list-disc pl-5">
+                <li><b>Login Akun Pribadi:</b> Masuk dengan email &amp; kata sandi guru agar identitas, bank soal, dan nilai siswa tersimpan khusus di ruang kelas Anda.</li>
+                <li><b>Sesuaikan Identitas &amp; Tujuan:</b> Gunakan tombol <i>Edit Identitas</i> di Beranda dan <i>+ Tambah Tujuan</i> di menu Tujuan Pembelajaran.</li>
+                <li><b>Mode Presentasi:</b> Klik tombol 🖥️ <i>Presentasi</i> di bilah atas saat menayangkan media melalui proyektor di kelas.</li>
+                <li><b>Kelola &amp; Bagikan Kuis:</b> Tambah/Impor soal CSV di <i>Panel Bank Soal Guru</i>, lalu klik 🔗 <i>Bagikan Kuis</i> untuk mengirim Link/Kode Kelas ke siswa.</li>
+                <li><b>Pantau &amp; Cetak Nilai:</b> Buka menu <i>Evaluasi Hasil Belajar</i> untuk melihat seluruh nilai siswa, ekspor CSV, atau mencetak rapor.</li>
+              </ul>
+            </div>
+            <div class="p-5 rounded-2xl bg-emerald-50/70 border border-emerald-100 space-y-2.5">
+              <h3 class="font-extrabold text-emerald-900 text-base">🎓 Panduan untuk Siswa</h3>
+              <ul class="text-xs sm:text-sm text-slate-700 space-y-2 list-disc pl-5">
+                <li><b>Masuk Ruang Kelas:</b> Buka tautan dari guru atau pilih tab <i>Siswa</i> lalu masukkan Kode Kelas yang diberikan guru.</li>
+                <li><b>Pelajari Materi Sistematis:</b> Mulai dari Peta Konsep → Materi Pembelajaran (tandai selesai setelah paham).</li>
+                <li><b>Bereksperimen di Simulasi:</b> Geser parameter a, b, k, atau sudut θ untuk melihat perubahan grafik secara <i>real-time</i> tanpa perlu scroll.</li>
+                <li><b>Latihan Mandiri:</b> Aktifkan tombol 👁️ <i>Sembunyikan Rumus</i> untuk melatih daya ingat, dan gunakan 🧮 <i>Kalkulator</i> bila diperlukan.</li>
+                <li><b>Kerjakan Kuis &amp; Evaluasi:</b> Kerjakan kuis sesuai waktu yang ditetapkan guru, pelajari pembahasannya, dan cek topik yang perlu diulang.</li>
+              </ul>
+            </div>
+          </div>
+
+          <div class="p-4 rounded-2xl bg-slate-50 border border-slate-200">
+            <h4 class="font-bold text-slate-800 text-sm mb-2">🎹 Fitur Bilah Atas (Toolbar)</h4>
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 text-xs text-slate-600">
+              <div class="p-3 bg-white rounded-xl border border-slate-200"><b>🔊 Musik &amp; Volume:</b> Alunan musik belajar lembut (default 85%), geser slider untuk mengecilkan.</div>
+              <div class="p-3 bg-white rounded-xl border border-slate-200"><b>🧮 Kalkulator:</b> Menghitung cepat operasi aritmetika, akar, pangkat, dan trigonometri.</div>
+              <div class="p-3 bg-white rounded-xl border border-slate-200"><b>👁️ Sembunyikan Rumus:</b> Menyamarkan kotak rumus (arahkan kursor untuk mengintip).</div>
+              <div class="p-3 bg-white rounded-xl border border-slate-200"><b>⛶ Layar Penuh:</b> Memaksimalkan ruang tampilan grafik pada laptop atau proyektor.</div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- =================================================================== -->
+      <!-- 3. TUJUAN PEMBELAJARAN -->
+      <!-- =================================================================== -->
+      <section id="page-tujuan" class="page-section space-y-5">
+        <div class="bg-white rounded-3xl border border-slate-200 p-6 sm:p-8 shadow-sm">
+          <div class="flex flex-wrap items-center justify-between gap-4 mb-6">
+            <div>
+              <h2 class="text-2xl font-extrabold text-slate-800">🎯 Tujuan Pembelajaran</h2>
+              <p class="text-sm text-slate-500 mt-1">Setelah mengikuti pembelajaran, peserta didik diharapkan mampu mencapai kompetensi berikut:</p>
+            </div>
+            <div class="teacher-only flex items-center gap-2">
+              <button onclick="resetObjectives()" class="px-3.5 py-2 rounded-xl border border-slate-300 text-slate-600 hover:bg-slate-50 text-xs font-bold transition">↺ Reset Awal</button>
+              <button onclick="toggleAddObjectiveForm()" class="px-4 py-2 rounded-xl bg-primary-600 hover:bg-primary-700 text-white text-xs font-bold transition">+ Tambah Tujuan</button>
+            </div>
+          </div>
+
+          <form id="add-objective-form" onsubmit="addObjective(event)" class="hidden teacher-only mb-5 p-4 rounded-2xl bg-primary-50 border border-primary-200 flex flex-wrap gap-2">
+            <input id="new-objective-input" type="text" required placeholder="Tuliskan rumusan tujuan pembelajaran baru..." class="flex-1 min-w-[240px] px-3.5 py-2 rounded-xl border border-primary-300 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-primary-500">
+            <button type="submit" class="px-4 py-2 rounded-xl bg-primary-600 hover:bg-primary-700 text-white text-xs font-bold">Simpan</button>
+            <button type="button" onclick="toggleAddObjectiveForm(false)" class="px-3.5 py-2 rounded-xl bg-white border border-slate-300 text-slate-600 text-xs font-bold">Batal</button>
+          </form>
+
+          <div id="objectives-list" class="space-y-3"></div>
+        </div>
+      </section>
+
+      <!-- =================================================================== -->
+      <!-- 4. PETA KONSEP INTERAKTIF -->
+      <!-- =================================================================== -->
+      <section id="page-peta-konsep" class="page-section space-y-5">
+        <div class="bg-white rounded-3xl border border-slate-200 p-6 sm:p-8 shadow-sm space-y-5">
+          <div>
+            <h2 class="text-2xl font-extrabold text-slate-800">🗺️ Peta Konsep Transformasi Fungsi</h2>
+            <p class="text-sm text-slate-500 mt-1">Klik salah satu cabang materi di bawah ini untuk langsung membuka penjelasan lengkap dan ilustrasi grafiknya.</p>
+          </div>
+
+          <!-- Visual Interactive SVG Concept Map -->
+          <div class="w-full overflow-x-auto bg-slate-50 rounded-2xl border border-slate-200 p-4">
+            <svg viewBox="0 0 920 500" class="w-full min-w-[680px] h-auto select-none">
+              <defs>
+                <linearGradient id="gradRoot" x1="0" y1="0" x2="1" y2="1">
+                  <stop offset="0%" stop-color="#4f46e5"/>
+                  <stop offset="100%" stop-color="#312e81"/>
+                </linearGradient>
+                <filter id="softShadow" x="-10%" y="-10%" width="120%" height="120%">
+                  <feDropShadow dx="0" dy="3" stdDeviation="4" flood-color="#0f172a" flood-opacity="0.1"/>
+                </filter>
+              </defs>
+
+              <!-- Connecting Lines -->
+              <g stroke="#94a3b8" stroke-width="2.5" fill="none">
+                <path d="M460,92 L460,132 L120,132 L120,170"/>
+                <path d="M460,132 L285,132 L285,170"/>
+                <path d="M460,132 L460,170"/>
+                <path d="M460,132 L635,132 L635,170"/>
+                <path d="M460,132 L800,132 L800,170"/>
+                <!-- To Kombinasi -->
+                <path d="M285,280 L285,335 L460,335 L460,375" stroke-dasharray="6,4" stroke="#7c3aed"/>
+                <path d="M460,280 L460,375" stroke-dasharray="6,4" stroke="#7c3aed"/>
+                <path d="M635,280 L635,335 L460,335" stroke-dasharray="6,4" stroke="#7c3aed"/>
+                <path d="M800,280 L800,335 L460,335" stroke-dasharray="6,4" stroke="#7c3aed"/>
+              </g>
+
+              <!-- Root Node -->
+              <g filter="url(#softShadow)">
+                <rect x="290" y="24" width="340" height="68" rx="18" fill="url(#gradRoot)"/>
+                <text x="460" y="54" text-anchor="middle" fill="#ffffff" font-size="18" font-weight="800">TRANSFORMASI FUNGSI</text>
+                <text x="460" y="75" text-anchor="middle" fill="#c7d2fe" font-size="12" font-weight="600">Matematika SMA/MA Kelas XII</text>
+              </g>
+
+              <!-- Node 1: Konsep Dasar -->
+              <g onclick="openMateriTopic('konsep')" class="cursor-pointer hover:opacity-90" filter="url(#softShadow)">
+                <rect x="42" y="170" width="156" height="110" rx="16" fill="#ffffff" stroke="#6366f1" stroke-width="2.5"/>
+                <rect x="42" y="170" width="156" height="32" rx="14" fill="#e0e7ff"/>
+                <text x="120" y="191" text-anchor="middle" fill="#3730a3" font-size="12" font-weight="800">1. Konsep Dasar</text>
+                <text x="120" y="222" text-anchor="middle" fill="#334155" font-size="11">• Titik Asal → Bayangan</text>
+                <text x="120" y="240" text-anchor="middle" fill="#334155" font-size="11">• Bidang Kartesius</text>
+                <text x="120" y="264" text-anchor="middle" fill="#4f46e5" font-size="11" font-weight="700">Buka Materi →</text>
+              </g>
+
+              <!-- Node 2: Translasi -->
+              <g onclick="openMateriTopic('translasi')" class="cursor-pointer hover:opacity-90" filter="url(#softShadow)">
+                <rect x="207" y="170" width="156" height="110" rx="16" fill="#ffffff" stroke="#2563eb" stroke-width="2.5"/>
+                <rect x="207" y="170" width="156" height="32" rx="14" fill="#dbeafe"/>
+                <text x="285" y="191" text-anchor="middle" fill="#1e40af" font-size="12" font-weight="800">2. Translasi</text>
+                <text x="285" y="222" text-anchor="middle" fill="#334155" font-size="11">• Vektor T(a, b)</text>
+                <text x="285" y="240" text-anchor="middle" fill="#334155" font-size="11">• g(x) = f(x - a) + b</text>
+                <text x="285" y="264" text-anchor="middle" fill="#2563eb" font-size="11" font-weight="700">Buka Materi →</text>
+              </g>
+
+              <!-- Node 3: Refleksi -->
+              <g onclick="openMateriTopic('refleksi')" class="cursor-pointer hover:opacity-90" filter="url(#softShadow)">
+                <rect x="382" y="170" width="156" height="110" rx="16" fill="#ffffff" stroke="#059669" stroke-width="2.5"/>
+                <rect x="382" y="170" width="156" height="32" rx="14" fill="#d1fae5"/>
+                <text x="460" y="191" text-anchor="middle" fill="#065f46" font-size="12" font-weight="800">3. Refleksi</text>
+                <text x="460" y="222" text-anchor="middle" fill="#334155" font-size="11">• Sumbu X, Y, O(0,0)</text>
+                <text x="460" y="240" text-anchor="middle" fill="#334155" font-size="11">• y=±x, x=h, y=k</text>
+                <text x="460" y="264" text-anchor="middle" fill="#059669" font-size="11" font-weight="700">Buka Materi →</text>
+              </g>
+
+              <!-- Node 4: Dilatasi -->
+              <g onclick="openMateriTopic('dilatasi')" class="cursor-pointer hover:opacity-90" filter="url(#softShadow)">
+                <rect x="557" y="170" width="156" height="110" rx="16" fill="#ffffff" stroke="#d97706" stroke-width="2.5"/>
+                <rect x="557" y="170" width="156" height="32" rx="14" fill="#fef3c7"/>
+                <text x="635" y="191" text-anchor="middle" fill="#92400e" font-size="12" font-weight="800">4. Dilatasi</text>
+                <text x="635" y="222" text-anchor="middle" fill="#334155" font-size="11">• Faktor Skala k</text>
+                <text x="635" y="240" text-anchor="middle" fill="#334155" font-size="11">• Vertikal &amp; Horizontal</text>
+                <text x="635" y="264" text-anchor="middle" fill="#d97706" font-size="11" font-weight="700">Buka Materi →</text>
+              </g>
+
+              <!-- Node 5: Rotasi -->
+              <g onclick="openMateriTopic('rotasi')" class="cursor-pointer hover:opacity-90" filter="url(#softShadow)">
+                <rect x="722" y="170" width="156" height="110" rx="16" fill="#ffffff" stroke="#e11d48" stroke-width="2.5"/>
+                <rect x="722" y="170" width="156" height="32" rx="14" fill="#ffe4e6"/>
+                <text x="800" y="191" text-anchor="middle" fill="#9f1239" font-size="12" font-weight="800">5. Rotasi</text>
+                <text x="800" y="222" text-anchor="middle" fill="#334155" font-size="11">• 90°, 180°, 270°, 360°</text>
+                <text x="800" y="240" text-anchor="middle" fill="#334155" font-size="11">• Kurva Implisit</text>
+                <text x="800" y="264" text-anchor="middle" fill="#e11d48" font-size="11" font-weight="700">Buka Materi →</text>
+              </g>
+
+              <!-- Node 6: Kombinasi Transformasi -->
+              <g onclick="openMateriTopic('kombinasi')" class="cursor-pointer hover:opacity-90" filter="url(#softShadow)">
+                <rect x="275" y="375" width="370" height="96" rx="18" fill="#ffffff" stroke="#7c3aed" stroke-width="3"/>
+                <rect x="275" y="375" width="370" height="32" rx="15" fill="#ede9fe"/>
+                <text x="460" y="396" text-anchor="middle" fill="#5b21b6" font-size="13" font-weight="800">6. Kombinasi (Komposisi) Transformasi</text>
+                <text x="460" y="427" text-anchor="middle" fill="#334155" font-size="11.5">Komposisi T₂ ∘ T₁ (Dua atau Lebih Transformasi Bertahap)</text>
+                <text x="460" y="453" text-anchor="middle" fill="#7c3aed" font-size="12" font-weight="800">Pelajari Pengaruh Urutan Transformasi →</text>
+              </g>
+            </svg>
+          </div>
+        </div>
+      </section>
+
+      <!-- =================================================================== -->
+      <!-- 5. MATERI PEMBELAJARAN LENGKAP -->
+      <!-- =================================================================== -->
+      <section id="page-materi" class="page-section space-y-5">
+        <!-- Sub-topic Tabs -->
+        <div class="bg-white rounded-2xl border border-slate-200 p-3 shadow-sm flex flex-wrap gap-2">
+          <button onclick="renderMateri('konsep')" id="mtab-konsep" class="materi-tab px-3.5 py-2 rounded-xl text-xs font-bold transition">1. Konsep Dasar</button>
+          <button onclick="renderMateri('translasi')" id="mtab-translasi" class="materi-tab px-3.5 py-2 rounded-xl text-xs font-bold transition">2. Translasi</button>
+          <button onclick="renderMateri('refleksi')" id="mtab-refleksi" class="materi-tab px-3.5 py-2 rounded-xl text-xs font-bold transition">3. Refleksi</button>
+          <button onclick="renderMateri('dilatasi')" id="mtab-dilatasi" class="materi-tab px-3.5 py-2 rounded-xl text-xs font-bold transition">4. Dilatasi</button>
+          <button onclick="renderMateri('rotasi')" id="mtab-rotasi" class="materi-tab px-3.5 py-2 rounded-xl text-xs font-bold transition">5. Rotasi</button>
+          <button onclick="renderMateri('kombinasi')" id="mtab-kombinasi" class="materi-tab px-3.5 py-2 rounded-xl text-xs font-bold transition">6. Kombinasi</button>
+        </div>
+
+        <!-- Dynamic Materi Content Container -->
+        <div id="materi-content-container" class="bg-white rounded-3xl border border-slate-200 p-6 sm:p-8 shadow-sm space-y-6"></div>
+      </section>
+
+      <!-- =================================================================== -->
+      <!-- 6. LABORATORIUM SIMULASI TRANSFORMASI (STICKY REAL-TIME LAYOUT) -->
+      <!-- =================================================================== -->
+      <section id="page-simulasi" class="page-section space-y-4">
+        <!-- Top Bar: Mode Transformasi -->
+        <div class="bg-white rounded-2xl border border-slate-200 p-3.5 shadow-sm flex flex-wrap items-center justify-between gap-3">
+          <div>
+            <h2 class="text-lg font-extrabold text-slate-800">📈 Laboratorium Simulasi Transformasi Interaktif</h2>
+            <p class="text-xs text-slate-500">Ubah parameter di samping untuk mengamati perubahan titik/grafik secara <b>real-time</b> tanpa perlu scroll.</p>
+          </div>
+          <div class="flex flex-wrap gap-1.5">
+            <button onclick="setSimMode('translasi')" id="sim-tab-translasi" class="sim-mode-btn px-3 py-1.5 rounded-xl text-xs font-bold transition">➡️ Translasi</button>
+            <button onclick="setSimMode('refleksi')" id="sim-tab-refleksi" class="sim-mode-btn px-3 py-1.5 rounded-xl text-xs font-bold transition">🪞 Refleksi</button>
+            <button onclick="setSimMode('dilatasi')" id="sim-tab-dilatasi" class="sim-mode-btn px-3 py-1.5 rounded-xl text-xs font-bold transition">🔍 Dilatasi</button>
+            <button onclick="setSimMode('rotasi')" id="sim-tab-rotasi" class="sim-mode-btn px-3 py-1.5 rounded-xl text-xs font-bold transition">🔄 Rotasi</button>
+            <button onclick="setSimMode('kombinasi')" id="sim-tab-kombinasi" class="sim-mode-btn px-3 py-1.5 rounded-xl text-xs font-bold transition">🧩 Kombinasi</button>
+          </div>
+        </div>
+
+        <!-- Sticky Side-by-Side Workspace (Mobile: Sticky Canvas on Top; Desktop: Sticky Canvas Right, Scrollable Controls Left) -->
+        <div class="grid grid-cols-1 md:grid-cols-12 gap-4 items-start">
+          <!-- KOLOM KANVAS GRAFIK (Sticky agar perubahan langsung terlihat tanpa scroll!) -->
+          <div class="md:col-span-7 lg:col-span-8 order-1 md:order-2 sticky top-14 md:top-16 z-10 space-y-3">
+            <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+              <!-- Canvas Toolbar -->
+              <div class="px-3.5 py-2 bg-slate-50 border-b border-slate-200 flex flex-wrap items-center justify-between gap-2 text-xs">
+                <div class="flex flex-wrap items-center gap-3 font-bold">
+                  <span class="flex items-center gap-1.5 text-blue-700"><span class="w-3 h-1 bg-blue-600 rounded-full inline-block"></span>Objek Awal</span>
+                  <span class="flex items-center gap-1.5 text-rose-600"><span class="w-3 h-1 bg-rose-600 rounded-full inline-block"></span>Bayangan Akhir</span>
+                  <span id="sim-legend-extra" class="hidden flex items-center gap-1.5 text-emerald-700"><span class="w-3 h-0.5 border-t-2 border-dashed border-emerald-600 inline-block"></span><span id="sim-legend-extra-text">Garis Cermin</span></span>
+                </div>
+                <div class="flex items-center gap-1">
+                  <span id="sim-cursor-coord" class="px-2 py-0.5 rounded-md bg-white border border-slate-200 font-mono text-[11px] text-slate-600 mr-1">(0.0, 0.0)</span>
+                  <button onclick="zoomSim(1.2)" title="Perbesar" class="px-2 py-1 rounded-lg bg-white border border-slate-200 hover:bg-slate-100 font-bold">+</button>
+                  <button onclick="zoomSim(1/1.2)" title="Perkecil" class="px-2 py-1 rounded-lg bg-white border border-slate-200 hover:bg-slate-100 font-bold">−</button>
+                  <button onclick="resetSimViewport()" title="Kembali ke Posisi Awal" class="px-2.5 py-1 rounded-lg bg-white border border-slate-200 hover:bg-slate-100 font-bold">⌖ Reset Posisi</button>
+                </div>
+              </div>
+
+              <!-- Interactive Canvas Container -->
+              <div id="sim-canvas-wrap" class="relative w-full h-[275px] sm:h-[340px] md:h-[430px] lg:h-[470px] bg-white">
+                <canvas id="sim-canvas" class="canvas-pan block w-full h-full"></canvas>
+              </div>
+
+              <!-- Live Mathematical Output Bar -->
+              <div class="px-4 py-3 bg-slate-900 text-white text-xs space-y-1.5">
+                <div class="flex flex-wrap items-center justify-between gap-2">
+                  <div class="space-y-0.5">
+                    <div class="text-slate-400">Objek Awal: <span id="sim-eq-orig" class="font-mono text-sky-300 font-bold">f(x) = x²</span></div>
+                    <div class="text-slate-300">Hasil Transformasi: <span id="sim-eq-result" class="font-mono text-amber-300 font-bold">g(x) = (x - 2)² + 1</span></div>
+                  </div>
+                  <button onclick="toggleSimSteps()" class="px-3 py-1.5 rounded-xl bg-white/15 hover:bg-white/25 text-white font-bold text-[11px] transition shrink-0">
+                    📐 Langkah Matematis
+                  </button>
+                </div>
+                <div id="sim-steps-box" class="hidden pt-2 mt-2 border-t border-white/15 text-[11px] text-slate-200 font-mono leading-relaxed whitespace-pre-line"></div>
+              </div>
+            </div>
+          </div>
+
+          <!-- KOLOM PANEL KONTROL PARAMETER (Scroll mandiri di layar besar) -->
+          <div class="md:col-span-5 lg:col-span-4 order-2 md:order-1 space-y-3 md:max-h-[calc(100vh-110px)] md:overflow-y-auto md:pr-1">
+            <!-- Pilih Jenis Objek -->
+            <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-sm space-y-3">
+              <div class="flex items-center justify-between">
+                <span class="text-xs font-extrabold uppercase tracking-wide text-slate-600">1. Pilih Objek</span>
+                <div class="flex bg-slate-100 p-0.5 rounded-xl text-xs font-bold">
+                  <button id="sim-obj-btn-function" onclick="setSimObjectType('function')" class="px-3 py-1 rounded-lg transition">Grafik Fungsi</button>
+                  <button id="sim-obj-btn-points" onclick="setSimObjectType('points')" class="px-3 py-1 rounded-lg transition">Titik / Bangun</button>
+                </div>
+              </div>
+
+              <!-- Subpanel Fungsi -->
+              <div id="sim-func-controls" class="space-y-2.5">
+                <div>
+                  <label class="block text-[11px] font-bold text-slate-500 mb-1">Fungsi Bawaan</label>
+                  <select id="sim-func-preset" onchange="applyFuncPreset(this.value)" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs font-semibold bg-white">
+                    <option value="x^2">Fungsi Kuadrat: f(x) = x²</option>
+                    <option value="2*x + 1">Fungsi Linear: f(x) = 2x + 1</option>
+                    <option value="0.25*x^3">Fungsi Kubik: f(x) = 0.25x³</option>
+                    <option value="abs(x)">Fungsi Nilai Mutlak: f(x) = |x|</option>
+                    <option value="sqrt(x)">Fungsi Akar: f(x) = √x</option>
+                    <option value="2/x">Fungsi Rasional: f(x) = 2/x</option>
+                    <option value="2^x">Fungsi Eksponensial: f(x) = 2ˣ</option>
+                    <option value="2*sin(x)">Fungsi Trigonometri: f(x) = 2 sin(x)</option>
+                  </select>
+                </div>
+                <div>
+                  <label class="block text-[11px] font-bold text-slate-500 mb-1">Atau Ketik Persamaan Sendiri: f(x) =</label>
+                  <div class="flex gap-1.5">
+                    <input id="sim-func-input" type="text" value="x^2" oninput="onCustomFuncInput()" placeholder="cth: x^2 - 2*x + 1" class="flex-1 px-3 py-1.5 rounded-xl border border-slate-300 font-mono text-xs focus:ring-2 focus:ring-primary-500 focus:outline-none">
+                  </div>
+                  <p id="sim-func-error" class="hidden text-[11px] text-rose-600 font-semibold mt-1"></p>
+                  <p class="text-[10px] text-slate-400 mt-1">Didukung: +, -, *, /, ^, abs(x), sqrt(x), sin(x), cos(x), tan(x), log(x), ln(x), exp(x)</p>
+                </div>
+              </div>
+
+              <!-- Subpanel Titik / Kumpulan Titik -->
+              <div id="sim-points-controls" class="hidden space-y-2.5">
+                <div class="flex items-center justify-between">
+                  <span class="text-[11px] font-bold text-slate-500">Daftar Titik Koordinat</span>
+                  <div class="flex gap-1">
+                    <button onclick="setPointPreset('single')" class="px-2 py-0.5 rounded-md bg-slate-100 hover:bg-slate-200 text-[10px] font-bold">1 Titik</button>
+                    <button onclick="setPointPreset('triangle')" class="px-2 py-0.5 rounded-md bg-slate-100 hover:bg-slate-200 text-[10px] font-bold">Segitiga</button>
+                    <button onclick="setPointPreset('quad')" class="px-2 py-0.5 rounded-md bg-slate-100 hover:bg-slate-200 text-[10px] font-bold">Segiempat</button>
+                  </div>
+                </div>
+                <div id="sim-points-list" class="space-y-1.5"></div>
+                <button onclick="addSimPoint()" class="w-full py-1.5 rounded-xl border border-dashed border-primary-300 text-primary-700 hover:bg-primary-50 text-xs font-bold">+ Tambah Titik</button>
+                <div id="sim-points-mapping" class="p-2.5 rounded-xl bg-slate-50 border border-slate-200 text-[11px] font-mono space-y-1"></div>
+              </div>
+            </div>
+
+            <!-- Parameter Transformasi Dinamis -->
+            <div id="sim-param-panel" class="bg-white rounded-2xl border border-slate-200 p-4 shadow-sm space-y-3"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- =================================================================== -->
+      <!-- 7. CONTOH SOAL & PEMBAHASAN BERTAHAP -->
+      <!-- =================================================================== -->
+      <section id="page-contoh-soal" class="page-section space-y-5">
+        <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm flex flex-wrap items-center justify-between gap-3">
+          <div>
+            <h2 class="text-xl font-extrabold text-slate-800">💡 Contoh Soal &amp; Pembahasan Lengkap</h2>
+            <p class="text-xs text-slate-500">10 cakupan materi dari tingkat Mudah, Sedang, hingga Menantang lengkap dengan langkah matematis &amp; ilustrasi.</p>
+          </div>
+          <div class="flex flex-wrap gap-2">
+            <select id="example-filter-topic" onchange="renderExamples()" class="px-3 py-1.5 rounded-xl border border-slate-300 text-xs font-semibold bg-white">
+              <option value="all">Semua Topik</option>
+              <option value="Konsep Dasar">Konsep Dasar</option>
+              <option value="Translasi">Translasi</option>
+              <option value="Refleksi">Refleksi</option>
+              <option value="Dilatasi">Dilatasi</option>
+              <option value="Rotasi">Rotasi</option>
+              <option value="Kombinasi">Kombinasi</option>
+            </select>
+            <select id="example-filter-diff" onchange="renderExamples()" class="px-3 py-1.5 rounded-xl border border-slate-300 text-xs font-semibold bg-white">
+              <option value="all">Semua Tingkat</option>
+              <option value="Mudah">Mudah</option>
+              <option value="Sedang">Sedang</option>
+              <option value="Menantang">Menantang</option>
+            </select>
+          </div>
+        </div>
+        <div id="examples-list" class="space-y-4"></div>
+      </section>
+
+      <!-- =================================================================== -->
+      <!-- 8. KUIS INTERAKTIF & PANEL BANK SOAL GURU -->
+      <!-- =================================================================== -->
+      <section id="page-kuis" class="page-section space-y-5">
+        <!-- Banner Ruang Kelas (Khusus Mode Siswa) -->
+        <div id="student-room-banner" class="hidden rounded-2xl bg-gradient-to-r from-primary-700 to-indigo-600 text-white p-4 shadow-sm flex flex-wrap items-center justify-between gap-3">
+          <div class="flex items-center gap-3">
+            <span class="w-10 h-10 rounded-xl bg-white/15 flex items-center justify-center text-xl">🎓</span>
+            <div>
+              <div class="text-[11px] uppercase tracking-wider text-indigo-100 font-bold">Terhubung ke Ruang Kuis Guru</div>
+              <div id="student-room-teacher-info" class="text-sm font-extrabold">Guru — Sekolah</div>
+            </div>
+          </div>
+          <div class="text-xs bg-white/15 px-3 py-1.5 rounded-xl font-mono font-bold">
+            Kode Kelas: <span id="student-room-code-badge">-</span>
+          </div>
+        </div>
+
+        <!-- Switcher Mode Siswa vs Panel Guru + Tombol Bagikan Kuis -->
+        <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-sm flex flex-wrap items-center justify-between gap-3">
+          <div>
+            <h2 class="text-xl font-extrabold text-slate-800">📝 Kuis Interaktif Transformasi Fungsi</h2>
+            <p class="text-xs text-slate-500">Uji pemahaman dengan soal Pilihan Ganda, Isian Singkat, dan Soal Grafik Kartesius.</p>
+          </div>
+          <div class="flex flex-wrap items-center gap-2">
+            <button onclick="openShareQuizModal()" class="teacher-only px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold shadow-sm flex items-center gap-1.5 transition">
+              <span>🔗</span> Bagikan Kuis ke Siswa
+            </button>
+            <div class="flex bg-slate-100 p-1 rounded-xl">
+              <button id="tab-quiz-student" onclick="switchQuizMode('student')" class="px-4 py-2 rounded-lg text-xs font-bold transition">🎓 Mode Siswa</button>
+              <button id="tab-quiz-teacher" onclick="switchQuizMode('teacher')" class="teacher-only px-4 py-2 rounded-lg text-xs font-bold transition">👨‍🏫 Panel Bank Soal Guru</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- PANEL A: MODE SISWA -->
+        <div id="quiz-student-panel" class="space-y-5">
+          <!-- A1. Form Mulai Kuis -->
+          <div id="quiz-start-card" class="bg-white rounded-3xl border border-slate-200 p-6 sm:p-8 shadow-sm max-w-2xl mx-auto space-y-5">
+            <div class="text-center space-y-1">
+              <div class="w-14 h-14 mx-auto rounded-2xl bg-primary-100 text-primary-700 flex items-center justify-center text-2xl mb-2">📝</div>
+              <h3 class="text-xl font-extrabold text-slate-800">Persiapan Kuis Transformasi Fungsi</h3>
+              <p class="text-xs text-slate-500">Isi identitas Anda sebelum memulai. Urutan soal dan opsi jawaban akan diacak secara otomatis.</p>
+            </div>
+
+            <form onsubmit="startQuiz(event)" class="space-y-4">
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <div>
+                  <label class="block text-xs font-bold text-slate-600 mb-1">Nama Lengkap Siswa</label>
+                  <input id="quiz-student-name" type="text" required placeholder="cth: Ahmad Fauzan" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:ring-2 focus:ring-primary-500 focus:outline-none">
+                </div>
+                <div>
+                  <label class="block text-xs font-bold text-slate-600 mb-1">Kelas</label>
+                  <input id="quiz-student-class" type="text" required value="XII IPA 1" placeholder="cth: XII TKJ 1" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:ring-2 focus:ring-primary-500 focus:outline-none">
+                </div>
+              </div>
+
+              <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                <div>
+                  <label class="block text-xs font-bold text-slate-600 mb-1">Jumlah Soal (<span id="quiz-bank-max-hint">30</span> tersedia)</label>
+                  <input id="quiz-count-input" type="number" min="5" max="100" value="12" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm font-bold">
+                </div>
+                <div>
+                  <label class="block text-xs font-bold text-slate-600 mb-1">Batas Waktu (Menit)</label>
+                  <input id="quiz-time-input" type="number" min="5" max="120" value="20" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm font-bold">
+                </div>
+                <div>
+                  <label class="block text-xs font-bold text-slate-600 mb-1">Cakupan Topik</label>
+                  <select id="quiz-topic-filter" class="w-full px-3 py-2.5 rounded-xl border border-slate-300 text-sm bg-white">
+                    <option value="all">Semua Topik</option>
+                    <option value="Konsep Dasar">Konsep Dasar</option>
+                    <option value="Translasi">Translasi</option>
+                    <option value="Refleksi">Refleksi</option>
+                    <option value="Dilatasi">Dilatasi</option>
+                    <option value="Rotasi">Rotasi</option>
+                    <option value="Kombinasi">Kombinasi</option>
+                  </select>
+                </div>
+              </div>
+
+              <button type="submit" class="w-full py-3 rounded-xl bg-primary-600 hover:bg-primary-700 text-white font-extrabold text-sm shadow-lg shadow-primary-500/25 transition">
+                🚀 Mulai Kerjakan Kuis Sekarang
+              </button>
+            </form>
+          </div>
+
+          <!-- A2. Area Pengerjaan Kuis Aktif -->
+          <div id="quiz-active-area" class="hidden grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
+            <!-- Soal Utama -->
+            <div class="lg:col-span-8 bg-white rounded-3xl border border-slate-200 p-5 sm:p-7 shadow-sm space-y-5">
+              <div class="flex flex-wrap items-center justify-between gap-2 pb-3 border-b border-slate-200">
+                <div class="flex flex-wrap items-center gap-2">
+                  <span id="quiz-q-number" class="px-3 py-1 rounded-xl bg-primary-600 text-white text-xs font-extrabold">Soal 1 / 12</span>
+                  <span id="quiz-q-topic" class="px-2.5 py-1 rounded-lg bg-indigo-50 text-indigo-700 text-xs font-bold">Translasi</span>
+                  <span id="quiz-q-diff" class="px-2.5 py-1 rounded-lg bg-amber-50 text-amber-700 text-xs font-bold">Sedang</span>
+                </div>
+                <div class="px-3.5 py-1.5 rounded-xl bg-rose-50 border border-rose-200 text-rose-700 font-mono text-sm font-extrabold">
+                  ⏱️ <span id="quiz-timer-display">20:00</span>
+                </div>
+              </div>
+
+              <!-- Teks Soal + Grafik (Jika Ada) -->
+              <div class="space-y-4">
+                <p id="quiz-q-text" class="text-sm sm:text-base font-semibold text-slate-800 leading-relaxed"></p>
+                <div id="quiz-q-graph" class="hidden flex justify-center bg-slate-50 rounded-2xl border border-slate-200 p-3"></div>
+              </div>
+
+              <!-- Opsi Pilihan Ganda / Input Isian -->
+              <div id="quiz-options-container" class="space-y-2.5"></div>
+
+              <!-- Navigasi Soal -->
+              <div class="pt-4 border-t border-slate-200 flex flex-wrap items-center justify-between gap-3">
+                <button onclick="prevQuizQuestion()" id="btn-quiz-prev" class="px-4 py-2.5 rounded-xl border border-slate-300 bg-white hover:bg-slate-50 text-slate-700 text-xs font-bold">← Sebelumnya</button>
+                <div class="flex items-center gap-2">
+                  <button onclick="nextQuizQuestion()" id="btn-quiz-next" class="px-5 py-2.5 rounded-xl bg-primary-600 hover:bg-primary-700 text-white text-xs font-bold">Berikutnya →</button>
+                  <button onclick="confirmSubmitQuiz()" class="px-5 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-extrabold shadow-sm">✅ Selesai &amp; Kumpulkan</button>
+                </div>
+              </div>
+            </div>
+
+            <!-- Panel Navigator Nomor Soal -->
+            <div class="lg:col-span-4 bg-white rounded-3xl border border-slate-200 p-5 shadow-sm space-y-4">
+              <div>
+                <h4 class="font-extrabold text-sm text-slate-800">Navigasi Nomor Soal</h4>
+                <p class="text-xs text-slate-500 mt-0.5">Terjawab: <b id="quiz-answered-count" class="text-primary-700">0 / 12</b></p>
+                <div class="w-full h-2 bg-slate-100 rounded-full overflow-hidden mt-2">
+                  <div id="quiz-progress-bar" class="h-full bg-primary-600 transition-all duration-300" style="width: 0%"></div>
+                </div>
+              </div>
+              <div id="quiz-nav-grid" class="grid grid-cols-5 gap-2"></div>
+              <div class="flex flex-wrap gap-3 text-[11px] text-slate-500 pt-2 border-t border-slate-100">
+                <span class="flex items-center gap-1"><span class="w-3 h-3 rounded bg-primary-600 inline-block"></span>Aktif</span>
+                <span class="flex items-center gap-1"><span class="w-3 h-3 rounded bg-emerald-500 inline-block"></span>Terjawab</span>
+                <span class="flex items-center gap-1"><span class="w-3 h-3 rounded bg-slate-200 inline-block"></span>Belum</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- A3. Pembahasan Setelah Kuis Dikumpulkan -->
+          <div id="quiz-review-area" class="hidden space-y-5">
+            <div class="bg-white rounded-3xl border border-slate-200 p-6 shadow-sm flex flex-wrap items-center justify-between gap-4">
+              <div>
+                <span class="px-2.5 py-1 rounded-full bg-emerald-100 text-emerald-800 text-xs font-bold">Pembahasan Kuis</span>
+                <h3 id="review-header-title" class="text-xl font-extrabold text-slate-800 mt-1">Hasil &amp; Pembahasan</h3>
+                <p id="review-header-sub" class="text-xs text-slate-500"></p>
+              </div>
+              <div class="flex flex-wrap gap-2">
+                <button onclick="navigateTo('evaluasi')" class="px-4 py-2 rounded-xl bg-primary-600 hover:bg-primary-700 text-white text-xs font-bold">🏆 Lihat Rapor Evaluasi</button>
+                <button onclick="resetQuizToStart()" class="px-4 py-2 rounded-xl border border-slate-300 text-slate-700 hover:bg-slate-50 text-xs font-bold">🔄 Ulangi Kuis</button>
+              </div>
+            </div>
+            <div id="quiz-review-list" class="space-y-4"></div>
+          </div>
+        </div>
+
+        <!-- PANEL B: BANK SOAL GURU (CRUD + CSV IMPORT/EXPORT) -->
+        <div id="quiz-teacher-panel" class="hidden teacher-only space-y-4">
+          <div class="bg-white rounded-3xl border border-slate-200 p-5 shadow-sm space-y-4">
+            <div class="flex flex-wrap items-center justify-between gap-3">
+              <div>
+                <div class="flex flex-wrap items-center gap-2">
+                  <h3 class="text-lg font-extrabold text-slate-800">👨‍🏫 Panel Pengelolaan Bank Soal Guru</h3>
+                  <span id="cloud-sync-badge" class="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-slate-100 text-slate-600">⏳ Menghubungkan...</span>
+                </div>
+                <p class="text-xs text-slate-500 mt-0.5">Seluruh soal di bawah ini milik akun Anda dan otomatis tampil di perangkat siswa yang membuka Link/Kode Kelas Anda.</p>
+              </div>
+              <div class="flex flex-wrap gap-2">
+                <button onclick="openShareQuizModal()" class="px-3.5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold shadow-xs">🔗 Bagikan Kuis</button>
+                <button onclick="downloadCSVTemplate()" class="px-3 py-2 rounded-xl border border-emerald-300 bg-emerald-50 text-emerald-800 hover:bg-emerald-100 text-xs font-bold">📥 Template CSV</button>
+                <label class="cursor-pointer px-3 py-2 rounded-xl border border-indigo-300 bg-indigo-50 text-indigo-800 hover:bg-indigo-100 text-xs font-bold inline-flex items-center gap-1">
+                  <span>📤 Impor CSV</span>
+                  <input id="csv-import-input" type="file" accept=".csv,text/csv" onchange="handleCSVImport(event)" class="hidden">
+                </label>
+                <button onclick="exportBankSoalCSV()" class="px-3 py-2 rounded-xl border border-slate-300 bg-white text-slate-700 hover:bg-slate-50 text-xs font-bold">💾 Ekspor CSV</button>
+                <button onclick="resetQuestionBankDefault()" class="px-3 py-2 rounded-xl border border-rose-300 text-rose-700 hover:bg-rose-50 text-xs font-bold">↺ Reset 30 Soal</button>
+                <button onclick="openQuestionForm()" class="px-4 py-2 rounded-xl bg-primary-600 hover:bg-primary-700 text-white text-xs font-bold">+ Tambah Soal</button>
+              </div>
+            </div>
+
+            <!-- Filter Bank Soal -->
+            <div class="flex flex-wrap items-center justify-between gap-2 pt-3 border-t border-slate-200">
+              <div class="flex flex-wrap gap-2">
+                <select id="teacher-filter-topic" onchange="renderTeacherQuestionList()" class="px-3 py-1.5 rounded-xl border border-slate-300 text-xs font-semibold bg-white">
+                  <option value="all">Semua Topik</option>
+                  <option value="Konsep Dasar">Konsep Dasar</option>
+                  <option value="Translasi">Translasi</option>
+                  <option value="Refleksi">Refleksi</option>
+                  <option value="Dilatasi">Dilatasi</option>
+                  <option value="Rotasi">Rotasi</option>
+                  <option value="Kombinasi">Kombinasi</option>
+                </select>
+                <input id="teacher-search-input" type="text" oninput="renderTeacherQuestionList()" placeholder="Cari teks soal..." class="px-3 py-1.5 rounded-xl border border-slate-300 text-xs w-52">
+              </div>
+              <div class="text-xs font-bold text-slate-600">Total Soal: <span id="teacher-q-count" class="text-primary-700">30</span></div>
+            </div>
+
+            <!-- Daftar Soal -->
+            <div id="teacher-question-list" class="space-y-3 max-h-[560px] overflow-y-auto pr-1"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- =================================================================== -->
+      <!-- 9. EVALUASI HASIL BELAJAR -->
+      <!-- =================================================================== -->
+      <section id="page-evaluasi" class="page-section space-y-5">
+        <!-- Empty State -->
+        <div id="evaluasi-empty" class="bg-white rounded-3xl border border-slate-200 p-10 text-center space-y-4 shadow-sm">
+          <div class="w-16 h-16 mx-auto rounded-2xl bg-slate-100 text-slate-400 flex items-center justify-center text-3xl">🏆</div>
+          <h3 class="text-xl font-extrabold text-slate-800">Belum Ada Data Evaluasi</h3>
+          <p class="text-sm text-slate-500 max-w-md mx-auto">Kerjakan kuis interaktif atau bagikan kuis kepada siswa Anda agar hasil penilaian dan analisis penguasaan per topik muncul di sini.</p>
+          <div class="teacher-only inline-flex items-center gap-2 px-3.5 py-1.5 rounded-xl bg-primary-50 border border-primary-200 text-xs font-bold text-primary-800">
+            <span>🔑 Kode Kelas Aktif:</span>
+            <span id="eval-empty-room-code" class="font-mono font-extrabold tracking-wider">-</span>
+          </div>
+          <div class="flex flex-wrap justify-center gap-2">
+            <button onclick="refreshEvaluationData(true)" class="teacher-only px-5 py-2.5 rounded-xl border border-primary-300 bg-primary-50 hover:bg-primary-100 text-primary-800 text-xs font-bold">🔄 Muat Ulang Data Siswa</button>
+            <button onclick="navigateTo('kuis')" class="px-5 py-2.5 rounded-xl bg-primary-600 hover:bg-primary-700 text-white text-xs font-bold">📝 Buka Kuis Interaktif</button>
+            <button onclick="openShareQuizModal()" class="teacher-only px-5 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold">🔗 Bagikan Kuis ke Siswa</button>
+          </div>
+        </div>
+
+        <!-- Evaluation Content -->
+        <div id="evaluasi-content" class="hidden flex flex-col gap-5">
+          <!-- Daftar Semua Data Siswa yang Sudah Mengerjakan -->
+          <div id="eval-all-students-card" class="no-print bg-white rounded-3xl border border-slate-200 p-6 shadow-sm space-y-4">
+            <div class="flex flex-wrap items-center justify-between gap-3">
+              <div>
+                <div class="flex flex-wrap items-center gap-2">
+                  <h3 class="font-extrabold text-slate-800 text-base">📋 <span id="eval-history-heading">Data Siswa yang Sudah Mengerjakan</span> (<span id="eval-history-count">0</span>)</h3>
+                  <span id="eval-room-code-badge" class="teacher-only px-2.5 py-0.5 rounded-lg bg-primary-50 border border-primary-200 font-mono text-[11px] font-extrabold text-primary-700">-</span>
+                </div>
+                <p id="eval-history-desc" class="text-xs text-slate-500 mt-0.5">Semua hasil pengerjaan siswa dari link/kode kelas Anda otomatis masuk ke perangkat ini secara real-time.</p>
+              </div>
+              <div class="teacher-only flex flex-wrap gap-2">
+                <button onclick="refreshEvaluationData(true)" class="px-3 py-2 rounded-xl border border-slate-300 bg-white text-slate-700 hover:bg-slate-50 text-xs font-bold">🔄 Muat Ulang</button>
+                <button onclick="openShareQuizModal()" class="px-3 py-2 rounded-xl bg-primary-50 border border-primary-200 text-primary-700 hover:bg-primary-100 text-xs font-bold">🔗 Bagikan Kuis</button>
+                <button onclick="exportStudentResultsCSV()" class="px-3 py-2 rounded-xl border border-emerald-300 bg-emerald-50 text-emerald-800 hover:bg-emerald-100 text-xs font-bold">📊 Ekspor Nilai CSV</button>
+                <button onclick="confirmClearAllStudentData()" class="px-3 py-2 rounded-xl border border-rose-300 bg-rose-50 text-rose-700 hover:bg-rose-100 text-xs font-bold">🗑️ Hapus Semua Data Siswa</button>
+              </div>
+            </div>
+
+            <!-- Ringkasan Statistik Kelas (Khusus Guru) -->
+            <div class="teacher-only grid grid-cols-2 sm:grid-cols-4 gap-2.5 text-center">
+              <div class="p-3 rounded-2xl bg-slate-50 border border-slate-200">
+                <div class="text-[10px] font-bold uppercase text-slate-500">Total Pengerjaan</div>
+                <div id="eval-stat-total-students" class="text-xl font-black text-slate-900 mt-0.5">0</div>
+              </div>
+              <div class="p-3 rounded-2xl bg-primary-50 border border-primary-200">
+                <div class="text-[10px] font-bold uppercase text-primary-700">Rata-Rata Nilai</div>
+                <div id="eval-stat-avg-score" class="text-xl font-black text-primary-800 mt-0.5">0</div>
+              </div>
+              <div class="p-3 rounded-2xl bg-emerald-50 border border-emerald-200">
+                <div class="text-[10px] font-bold uppercase text-emerald-700">Nilai Tertinggi</div>
+                <div id="eval-stat-max-score" class="text-xl font-black text-emerald-800 mt-0.5">0</div>
+              </div>
+              <div class="p-3 rounded-2xl bg-amber-50 border border-amber-200">
+                <div class="text-[10px] font-bold uppercase text-amber-700">Tuntas (≥ 75)</div>
+                <div id="eval-stat-passed" class="text-xl font-black text-amber-800 mt-0.5">0</div>
+              </div>
+            </div>
+
+            <!-- Filter & Pencarian Siswa (Khusus Guru) -->
+            <div class="teacher-only flex flex-wrap items-center justify-between gap-2 pt-1">
+              <input id="eval-search-input" type="text" oninput="renderEvaluationPage()" placeholder="Cari nama siswa atau kelas..." class="flex-1 min-w-[200px] px-3.5 py-2 rounded-xl border border-slate-300 text-xs focus:border-primary-500 focus:outline-none">
+              <select id="eval-sort-select" onchange="renderEvaluationPage()" class="px-3 py-2 rounded-xl border border-slate-300 text-xs font-semibold bg-white">
+                <option value="newest">Urutkan: Terbaru</option>
+                <option value="highest">Urutkan: Nilai Tertinggi</option>
+                <option value="lowest">Urutkan: Nilai Terendah</option>
+                <option value="name">Urutkan: Nama (A-Z)</option>
+              </select>
+            </div>
+
+            <div id="eval-history-list" class="space-y-2 text-xs max-h-[460px] overflow-y-auto pr-1"></div>
+          </div>
+
+          <!-- Rapor Card -->
+          <div id="printable-eval-card" class="bg-white rounded-3xl border border-slate-200 p-6 sm:p-8 shadow-sm space-y-6">
+            <div class="flex flex-wrap items-start justify-between gap-4 border-b border-slate-200 pb-4">
+              <div>
+                <span class="text-[11px] font-bold uppercase tracking-wider text-primary-600">Laporan Evaluasi Hasil Belajar</span>
+                <h2 class="text-2xl font-extrabold text-slate-900 mt-0.5">Transformasi Fungsi — Kelas XII</h2>
+                <p id="eval-school-header" class="text-xs text-slate-500 mt-0.5">SMK Negeri 5 Konawe Selatan • Guru: La Chidir, S.Mat., Gr.</p>
+              </div>
+              <div id="eval-category-badge" class="px-4 py-2 rounded-xl font-extrabold text-sm bg-emerald-100 text-emerald-800">Kategori: Sangat Baik</div>
+            </div>
+
+            <!-- Identitas Siswa & Skor -->
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-4 items-center">
+              <div class="lg:col-span-7 grid grid-cols-2 gap-3 text-xs">
+                <div class="p-3 rounded-xl bg-slate-50 border border-slate-200">
+                  <div class="text-slate-400 font-bold uppercase text-[10px]">Nama Siswa</div>
+                  <div id="eval-name" class="font-extrabold text-slate-800 text-sm mt-0.5">-</div>
+                </div>
+                <div class="p-3 rounded-xl bg-slate-50 border border-slate-200">
+                  <div class="text-slate-400 font-bold uppercase text-[10px]">Kelas</div>
+                  <div id="eval-class" class="font-extrabold text-slate-800 text-sm mt-0.5">-</div>
+                </div>
+                <div class="p-3 rounded-xl bg-slate-50 border border-slate-200">
+                  <div class="text-slate-400 font-bold uppercase text-[10px]">Tanggal Pengerjaan</div>
+                  <div id="eval-date" class="font-bold text-slate-700 mt-0.5">-</div>
+                </div>
+                <div class="p-3 rounded-xl bg-slate-50 border border-slate-200">
+                  <div class="text-slate-400 font-bold uppercase text-[10px]">Waktu Pengerjaan</div>
+                  <div id="eval-duration" class="font-bold text-slate-700 mt-0.5">-</div>
+                </div>
+              </div>
+              <div class="lg:col-span-5 grid grid-cols-4 gap-2 text-center">
+                <div class="p-3 rounded-2xl bg-primary-600 text-white col-span-2">
+                  <div class="text-[10px] uppercase font-bold text-indigo-200">Nilai Akhir</div>
+                  <div id="eval-score" class="text-3xl font-black mt-0.5">0</div>
+                </div>
+                <div class="p-3 rounded-2xl bg-emerald-50 border border-emerald-200">
+                  <div class="text-[10px] uppercase font-bold text-emerald-700">Benar</div>
+                  <div id="eval-correct" class="text-2xl font-black text-emerald-700 mt-0.5">0</div>
+                </div>
+                <div class="p-3 rounded-2xl bg-rose-50 border border-rose-200">
+                  <div class="text-[10px] uppercase font-bold text-rose-700">Salah</div>
+                  <div id="eval-wrong" class="text-2xl font-black text-rose-700 mt-0.5">0</div>
+                </div>
+                <div class="col-span-4 text-[11px] text-slate-500 font-semibold">
+                  Total Soal Dikerjakan: <b id="eval-total">0</b> Soal
+                </div>
+              </div>
+            </div>
+
+            <!-- Analisis Penguasaan per Topik -->
+            <div class="space-y-3">
+              <h3 class="font-extrabold text-slate-800 text-sm">📊 Analisis Penguasaan Materi per Topik</h3>
+              <div id="eval-topic-bars" class="space-y-2.5"></div>
+            </div>
+
+            <!-- Action Buttons -->
+            <div class="no-print pt-4 border-t border-slate-200 flex flex-wrap gap-2">
+              <button onclick="resetQuizToStart(); navigateTo('kuis');" class="px-4 py-2.5 rounded-xl bg-primary-600 hover:bg-primary-700 text-white text-xs font-bold">🔄 Ulangi Kuis</button>
+              <button onclick="navigateTo('materi')" class="px-4 py-2.5 rounded-xl bg-indigo-50 hover:bg-indigo-100 text-indigo-700 text-xs font-bold">📚 Pelajari Materi</button>
+              <button onclick="openSelectedQuizReview()" class="px-4 py-2.5 rounded-xl bg-amber-50 hover:bg-amber-100 text-amber-800 border border-amber-200 text-xs font-bold">🔎 Lihat Pembahasan</button>
+              <button onclick="printEvaluationReport()" class="px-4 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-900 text-white text-xs font-bold">🖨️ Cetak Hasil</button>
+              <button onclick="downloadEvaluationReport()" class="px-4 py-2.5 rounded-xl border border-slate-300 bg-white hover:bg-slate-50 text-slate-700 text-xs font-bold">📄 Unduh Laporan (HTML)</button>
+              <button onclick="navigateTo('beranda')" class="px-4 py-2.5 rounded-xl border border-slate-300 bg-white hover:bg-slate-50 text-slate-700 text-xs font-bold">🏠 Beranda</button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- =================================================================== -->
+      <!-- 10. PROFIL PENGEMBANG -->
+      <!-- =================================================================== -->
+      <section id="page-profil" class="page-section space-y-5">
+        <div class="bg-white rounded-3xl border border-slate-200 p-6 sm:p-8 shadow-sm max-w-3xl mx-auto space-y-6">
+          <div class="flex flex-col sm:flex-row items-center gap-5 border-b border-slate-200 pb-6">
+            <div class="w-20 h-20 rounded-2xl bg-gradient-to-br from-primary-600 to-indigo-800 text-white flex items-center justify-center text-3xl font-black shadow-lg shrink-0">
+              LC
+            </div>
+            <div class="text-center sm:text-left">
+              <span class="px-2.5 py-0.5 rounded-full bg-primary-100 text-primary-800 text-[11px] font-bold">Pengembang &amp; Pendidik Matematika</span>
+              <h2 id="profil-guru-name" class="text-2xl font-extrabold text-slate-900 mt-1">La Chidir, S.Mat., Gr.</h2>
+              <p id="profil-school-name" class="text-sm font-semibold text-slate-600">SMK Negeri 5 Konawe Selatan</p>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 text-xs sm:text-sm">
+            <div class="p-4 rounded-2xl bg-slate-50 border border-slate-200 space-y-1">
+              <div class="font-bold text-slate-400 uppercase text-[10px]">Bidang Keahlian</div>
+              <div class="font-bold text-slate-800">Pendidikan Matematika SMA/MA/SMK &amp; Media Pembelajaran Interaktif</div>
+            </div>
+            <div class="p-4 rounded-2xl bg-slate-50 border border-slate-200 space-y-1">
+              <div class="font-bold text-slate-400 uppercase text-[10px]">Materi Media</div>
+              <div class="font-bold text-slate-800">Transformasi Fungsi Kelas XII (Kurikulum Merdeka)</div>
+            </div>
+            <div class="sm:col-span-2 p-4 rounded-2xl bg-indigo-50/60 border border-indigo-100 space-y-1.5">
+              <div class="font-bold text-indigo-700 text-xs">Tentang Aplikasi</div>
+              <p class="text-slate-700 leading-relaxed text-xs sm:text-sm">
+                Media pembelajaran ini dirancang untuk menjembatani pemahaman visual dan aljabar siswa Kelas XII pada materi Transformasi Fungsi. Dilengkapi laboratorium grafik Kartesius interaktif secara <i>real-time</i>, bank soal yang dapat dikelola guru via CSV, serta fitur berbagi kuis lintas perangkat.
+              </p>
+            </div>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <!-- ==================== MODAL FORM TAMBAH/EDIT SOAL GURU ==================== -->
+  <div id="question-form-modal" class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-4 overflow-y-auto">
+    <div class="bg-white rounded-3xl max-w-2xl w-full p-6 shadow-2xl border border-slate-200 my-auto max-h-[92vh] overflow-y-auto">
+      <div class="flex items-center justify-between border-b border-slate-200 pb-3 mb-4">
+        <h3 id="qform-title" class="text-lg font-extrabold text-slate-800">+ Tambah Soal Baru</h3>
+        <button onclick="closeQuestionForm()" class="w-8 h-8 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-600 font-bold">✕</button>
+      </div>
+      <form onsubmit="saveTeacherQuestion(event)" class="space-y-3.5 text-xs">
+        <input type="hidden" id="qform-id">
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+          <div>
+            <label class="block font-bold text-slate-600 mb-1">Jenis Soal</label>
+            <select id="qform-type" onchange="toggleQFormType()" class="w-full px-3 py-2 rounded-xl border border-slate-300 bg-white font-semibold">
+              <option value="pg">Pilihan Ganda</option>
+              <option value="isian">Isian Singkat</option>
+            </select>
+          </div>
+          <div>
+            <label class="block font-bold text-slate-600 mb-1">Topik Transformasi</label>
+            <select id="qform-topic" class="w-full px-3 py-2 rounded-xl border border-slate-300 bg-white font-semibold">
+              <option value="Konsep Dasar">Konsep Dasar</option>
+              <option value="Translasi">Translasi</option>
+              <option value="Refleksi">Refleksi</option>
+              <option value="Dilatasi">Dilatasi</option>
+              <option value="Rotasi">Rotasi</option>
+              <option value="Kombinasi">Kombinasi</option>
+            </select>
+          </div>
+          <div>
+            <label class="block font-bold text-slate-600 mb-1">Tingkat Kesulitan</label>
+            <select id="qform-diff" class="w-full px-3 py-2 rounded-xl border border-slate-300 bg-white font-semibold">
+              <option value="Mudah">Mudah</option>
+              <option value="Sedang">Sedang</option>
+              <option value="Menantang">Menantang</option>
+            </select>
+          </div>
+        </div>
+
+        <div>
+          <label class="block font-bold text-slate-600 mb-1">Pertanyaan Soal</label>
+          <textarea id="qform-question" rows="3" required placeholder="Tuliskan teks soal di sini..." class="w-full px-3 py-2 rounded-xl border border-slate-300"></textarea>
+        </div>
+
+        <!-- Opsi PG -->
+        <div id="qform-pg-wrap" class="space-y-2 p-3.5 rounded-2xl bg-slate-50 border border-slate-200">
+          <div class="font-bold text-slate-700">Opsi Jawaban Pilihan Ganda (isi minimal 4 opsi)</div>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+            <input id="qform-opt-0" type="text" placeholder="Opsi A" class="px-3 py-2 rounded-xl border border-slate-300 bg-white">
+            <input id="qform-opt-1" type="text" placeholder="Opsi B" class="px-3 py-2 rounded-xl border border-slate-300 bg-white">
+            <input id="qform-opt-2" type="text" placeholder="Opsi C" class="px-3 py-2 rounded-xl border border-slate-300 bg-white">
+            <input id="qform-opt-3" type="text" placeholder="Opsi D" class="px-3 py-2 rounded-xl border border-slate-300 bg-white">
+            <input id="qform-opt-4" type="text" placeholder="Opsi E (opsional)" class="px-3 py-2 rounded-xl border border-slate-300 bg-white sm:col-span-2">
+          </div>
+          <div>
+            <label class="block font-bold text-slate-600 mt-1 mb-1">Kunci Jawaban Benar</label>
+            <select id="qform-correct-idx" class="w-full px-3 py-2 rounded-xl border border-slate-300 bg-white font-bold">
+              <option value="0">Opsi A</option>
+              <option value="1">Opsi B</option>
+              <option value="2">Opsi C</option>
+              <option value="3">Opsi D</option>
+              <option value="4">Opsi E</option>
+            </select>
+          </div>
+        </div>
+
+        <!-- Kunci Isian Singkat -->
+        <div id="qform-isian-wrap" class="hidden p-3.5 rounded-2xl bg-slate-50 border border-slate-200">
+          <label class="block font-bold text-slate-700 mb-1">Kunci Jawaban Isian Singkat</label>
+          <input id="qform-answer-text" type="text" placeholder="cth: (5, -2) atau 2x + 3" class="w-full px-3 py-2 rounded-xl border border-slate-300 bg-white font-mono">
+          <p class="text-[10px] text-slate-500 mt-1">Spasi dan huruf kapital akan dinormalisasi saat pemeriksaan otomatis.</p>
+        </div>
+
+        <div>
+          <label class="block font-bold text-slate-600 mb-1">Rumus yang Digunakan</label>
+          <input id="qform-formula" type="text" placeholder="cth: P'(x+a, y+b)" class="w-full px-3 py-2 rounded-xl border border-slate-300 font-mono">
+        </div>
+
+        <div>
+          <label class="block font-bold text-slate-600 mb-1">Pembahasan Langkah demi Langkah</label>
+          <textarea id="qform-explanation" rows="3" required placeholder="Tuliskan langkah penyelesaian agar siswa memahami jawaban..." class="w-full px-3 py-2 rounded-xl border border-slate-300"></textarea>
+        </div>
+
+        <div class="flex justify-end gap-2 pt-2">
+          <button type="button" onclick="closeQuestionForm()" class="px-4 py-2 rounded-xl border border-slate-300 text-slate-600 font-bold">Batal</button>
+          <button type="submit" class="px-5 py-2 rounded-xl bg-primary-600 hover:bg-primary-700 text-white font-bold">💾 Simpan Soal</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL BERBAGI KUIS KE SISWA ==================== -->
+  <div id="share-quiz-modal" class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-4 overflow-y-auto">
+    <div class="bg-white rounded-3xl max-w-lg w-full p-6 shadow-2xl space-y-5 border border-slate-200 my-auto">
+      <div class="flex items-start justify-between gap-3 border-b border-slate-200 pb-3">
+        <div>
+          <span class="px-2.5 py-0.5 rounded-full bg-emerald-100 text-emerald-800 text-[11px] font-bold">Ruang Kuis Pribadi Guru</span>
+          <h3 class="text-lg font-extrabold text-slate-800 mt-1">🔗 Bagikan Kuis ke Perangkat Siswa</h3>
+        </div>
+        <button onclick="closeShareQuizModal()" class="w-8 h-8 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-600 font-bold">✕</button>
+      </div>
+
+      <form onsubmit="saveShareQuizSettings(event)" class="p-4 rounded-2xl bg-slate-50 border border-slate-200 space-y-3">
+        <div class="flex items-center justify-between">
+          <span class="text-xs font-extrabold text-slate-700">⚙️ Pengaturan Kuis untuk Siswa</span>
+          <span class="text-[11px] text-slate-500">Total Bank Soal: <b id="share-bank-count">30</b></span>
+        </div>
+        <div class="grid grid-cols-3 gap-2">
+          <div>
+            <label class="block text-[11px] font-bold text-slate-500 mb-1">Jumlah Soal</label>
+            <input id="share-q-count" type="number" min="5" max="100" value="12" class="w-full px-2.5 py-1.5 rounded-lg border border-slate-300 text-xs font-bold bg-white">
+          </div>
+          <div>
+            <label class="block text-[11px] font-bold text-slate-500 mb-1">Waktu (Menit)</label>
+            <input id="share-q-time" type="number" min="5" max="120" value="20" class="w-full px-2.5 py-1.5 rounded-lg border border-slate-300 text-xs font-bold bg-white">
+          </div>
+          <div>
+            <label class="block text-[11px] font-bold text-slate-500 mb-1">Topik</label>
+            <select id="share-q-topic" class="w-full px-2 py-1.5 rounded-lg border border-slate-300 text-xs bg-white">
+              <option value="all">Semua Topik</option>
+              <option value="Konsep Dasar">Konsep Dasar</option>
+              <option value="Translasi">Translasi</option>
+              <option value="Refleksi">Refleksi</option>
+              <option value="Dilatasi">Dilatasi</option>
+              <option value="Rotasi">Rotasi</option>
+              <option value="Kombinasi">Kombinasi</option>
+            </select>
+          </div>
+        </div>
+        <button type="submit" class="w-full py-2 rounded-xl bg-primary-600 hover:bg-primary-700 text-white text-xs font-bold transition">💾 Simpan Pengaturan Kuis Siswa</button>
+      </form>
+
+      <div class="space-y-1.5">
+        <label class="block text-xs font-bold text-slate-700">1. Kode Kelas Anda (Siswa ketik di tab "Siswa")</label>
+        <div class="flex items-center gap-2">
+          <div id="share-room-code-display" class="flex-1 px-4 py-2.5 rounded-xl bg-primary-50 border-2 border-primary-200 font-mono text-lg font-extrabold text-primary-900 tracking-widest text-center">TF-SMKN5K</div>
+          <button onclick="copyRoomCode()" class="px-4 py-3 rounded-xl bg-primary-600 hover:bg-primary-700 text-white text-xs font-bold shrink-0">📋 Salin Kode</button>
+        </div>
+      </div>
+
+      <div class="space-y-1.5">
+        <label class="block text-xs font-bold text-slate-700">2. Tautan Langsung ke Kuis Anda</label>
+        <div class="flex items-center gap-2">
+          <input id="share-quiz-link-input" type="text" readonly class="flex-1 px-3 py-2.5 rounded-xl bg-slate-100 border border-slate-300 font-mono text-xs text-slate-700 focus:outline-none">
+          <button onclick="copyShareLink()" class="px-4 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-900 text-white text-xs font-bold shrink-0">🔗 Salin Link</button>
+        </div>
+      </div>
+
+      <div class="p-3 rounded-xl bg-emerald-50 border border-emerald-200 text-xs text-emerald-900 leading-relaxed">
+        ✅ Setiap siswa yang mengerjakan kuis dari link/kode di atas akan melihat <b>soal buatan Anda</b> di perangkat mereka, dan <b>nilai mereka langsung muncul</b> pada menu <b>Evaluasi Hasil Belajar</b> di perangkat Anda.
+      </div>
+
+      <div class="flex flex-wrap gap-2 pt-1">
+        <button onclick="shareToWhatsApp()" class="flex-1 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold flex items-center justify-center gap-1.5 transition">
+          <span>💬</span> Bagikan via WhatsApp
+        </button>
+        <button onclick="closeShareQuizModal()" class="px-5 py-2.5 rounded-xl border border-slate-300 text-slate-700 hover:bg-slate-50 text-xs font-bold">Tutup</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL KALKULATOR ILMIAH SEDERHANA ==================== -->
+  <div id="calc-modal" class="hidden fixed bottom-5 right-5 z-50 w-72 bg-slate-900 text-white rounded-3xl shadow-2xl border border-slate-700 overflow-hidden">
+    <div class="px-4 py-2.5 bg-slate-800 flex items-center justify-between">
+      <span class="text-xs font-extrabold">🧮 Kalkulator Matematika</span>
+      <button onclick="toggleCalculator(false)" class="text-slate-400 hover:text-white font-bold text-sm">✕</button>
+    </div>
+    <div class="p-4 space-y-3">
+      <input id="calc-display" type="text" readonly value="0" class="w-full px-3 py-2.5 rounded-xl bg-slate-950 border border-slate-700 text-right font-mono text-lg font-bold text-emerald-400 focus:outline-none">
+      <div class="grid grid-cols-4 gap-1.5 text-xs font-bold">
+        <button onclick="calcClear()" class="py-2 rounded-xl bg-rose-600 hover:bg-rose-500">C</button>
+        <button onclick="calcAppend('(')" class="py-2 rounded-xl bg-slate-700 hover:bg-slate-600">(</button>
+        <button onclick="calcAppend(')')" class="py-2 rounded-xl bg-slate-700 hover:bg-slate-600">)</button>
+        <button onclick="calcBackspace()" class="py-2 rounded-xl bg-slate-700 hover:bg-slate-600">⌫</button>
+
+        <button onclick="calcFunc('sin')" class="py-2 rounded-xl bg-indigo-700 hover:bg-indigo-600">sin°</button>
+        <button onclick="calcFunc('cos')" class="py-2 rounded-xl bg-indigo-700 hover:bg-indigo-600">cos°</button>
+        <button onclick="calcFunc('sqrt')" class="py-2 rounded-xl bg-indigo-700 hover:bg-indigo-600">√</button>
+        <button onclick="calcAppend('/')" class="py-2 rounded-xl bg-amber-600 hover:bg-amber-500">÷</button>
+
+        <button onclick="calcAppend('7')" class="py-2 rounded-xl bg-slate-800 hover:bg-slate-700">7</button>
+        <button onclick="calcAppend('8')" class="py-2 rounded-xl bg-slate-800 hover:bg-slate-700">8</button>
+        <button onclick="calcAppend('9')" class="py-2 rounded-xl bg-slate-800 hover:bg-slate-700">9</button>
+        <button onclick="calcAppend('*')" class="py-2 rounded-xl bg-amber-600 hover:bg-amber-500">×</button>
+
+        <button onclick="calcAppend('4')" class="py-2 rounded-xl bg-slate-800 hover:bg-slate-700">4</button>
+        <button onclick="calcAppend('5')" class="py-2 rounded-xl bg-slate-800 hover:bg-slate-700">5</button>
+        <button onclick="calcAppend('6')" class="py-2 rounded-xl bg-slate-800 hover:bg-slate-700">6</button>
+        <button onclick="calcAppend('-')" class="py-2 rounded-xl bg-amber-600 hover:bg-amber-500">−</button>
+
+        <button onclick="calcAppend('1')" class="py-2 rounded-xl bg-slate-800 hover:bg-slate-700">1</button>
+        <button onclick="calcAppend('2')" class="py-2 rounded-xl bg-slate-800 hover:bg-slate-700">2</button>
+        <button onclick="calcAppend('3')" class="py-2 rounded-xl bg-slate-800 hover:bg-slate-700">3</button>
+        <button onclick="calcAppend('+')" class="py-2 rounded-xl bg-amber-600 hover:bg-amber-500">+</button>
+
+        <button onclick="calcAppend('0')" class="col-span-2 py-2 rounded-xl bg-slate-800 hover:bg-slate-700">0</button>
+        <button onclick="calcAppend('.')" class="py-2 rounded-xl bg-slate-800 hover:bg-slate-700">.</button>
+        <button onclick="calcEqual()" class="py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500">=</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== CUSTOM CONFIRM MODAL (NO alert/confirm) ==================== -->
+  <div id="custom-modal" class="hidden fixed inset-0 z-[110] bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-4">
+    <div class="bg-white rounded-3xl max-w-sm w-full p-6 shadow-2xl border border-slate-200 space-y-4">
+      <h3 id="cmodal-title" class="text-lg font-extrabold text-slate-900">Konfirmasi</h3>
+      <p id="cmodal-desc" class="text-xs sm:text-sm text-slate-600 leading-relaxed"></p>
+      <div class="flex justify-end gap-2 pt-2">
+        <button onclick="closeCustomModal()" class="px-4 py-2 rounded-xl border border-slate-300 text-slate-600 hover:bg-slate-50 text-xs font-bold">Batal</button>
+        <button id="cmodal-confirm-btn" class="px-4 py-2 rounded-xl bg-primary-600 hover:bg-primary-700 text-white text-xs font-bold">Ya, Lanjutkan</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== TOAST NOTIFICATION CONTAINER ==================== -->
+  <div id="toast-container" class="fixed bottom-4 left-4 z-[120] space-y-2 max-w-xs w-full pointer-events-none"></div>
+
+  <script type="module" src="/src/main.tsx"></script>
+</body>
+</html>
